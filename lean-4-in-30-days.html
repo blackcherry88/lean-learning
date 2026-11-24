@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lean 4 in 30 Days: From Zero to Effective</title>
+<!--
+title: Lean 4 in 30 Days: From Zero to Effective
+type: learning-series (interactive HTML, self-contained; progress saved in browser localStorage)
+tags: [lean, lean4, mathlib, theorem-proving, formal-verification, learning-plan]
+created: 2026-11-23
+note: All Lean code compiled against Lean v4.37.0-rc1 + Mathlib (2026-11-23). If a lemma name drifts later, use exact? / Loogle.
+-->
+<style>
+:root{
+  --bg:#fbfaf6; --card:#ffffff; --ink:#1d2230; --dim:#5d6678; --line:#e7e2d6; --axis:#9aa1ae;
+  --blue:#2d6cdf; --purple:#7a49d4; --green:#1c9a68; --orange:#e2761b; --red:#d43f3f; --gold:#b8901a; --teal:#138a99;
+  --soft-blue:#eaf1fd; --soft-purple:#f2ecfc; --soft-green:#e7f6ef; --soft-orange:#fdf1e6; --soft-red:#fcebeb; --soft-gold:#faf4e1;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;font-size:16.5px}
+#progress{position:fixed;top:0;left:0;height:4px;background:linear-gradient(90deg,var(--blue),var(--purple));width:0;z-index:50}
+.wrap{max-width:1000px;margin:0 auto;padding:2.5rem 1.4rem 6rem}
+.hero h1{font-size:2.6rem;line-height:1.15;letter-spacing:-.02em}
+.hero h1 span{background:linear-gradient(120deg,var(--blue),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.sub{color:var(--dim);font-size:1.15rem;margin-top:.6rem}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.2rem}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:.25rem .8rem;font-size:.85rem;color:var(--dim)}
+.chip b{color:var(--ink)}
+h2{font-size:1.7rem;margin:3.4rem 0 .4rem;letter-spacing:-.01em;scroll-margin-top:1rem}
+h2 .num{color:var(--c,var(--purple));font-weight:800;margin-right:.6rem}
+p.lede{color:var(--dim);margin-bottom:1.1rem}
+h3{font-size:1.2rem;margin:1.8rem 0 .6rem}
+h4{font-size:1rem;margin:1rem 0 .4rem}
+p{margin:.6rem 0} ul,ol{margin:.5rem 0 .8rem 1.4rem} li{margin:.2rem 0}
+a{color:var(--blue)}
+code{font-family:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;font-size:.85em;background:#f1efe8;padding:.08rem .32rem;border-radius:4px}
+pre{font-family:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;font-size:.83rem;line-height:1.55;background:#1f2330;color:#e6e8ee;padding:1rem 1.1rem;border-radius:10px;overflow-x:auto;margin:.8rem 0;position:relative}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+pre.sh{background:#2a2f3d}
+pre .c{color:#8b93a7;font-style:italic} pre .k{color:#c7a0ff} pre .t{color:#7fd3ff} pre .s{color:#9fdc9f} pre .n{color:#ffcf7a} pre .cmd{color:#ff9f7a} pre .sorry{color:#fff;background:#d43f3f;border-radius:3px;padding:0 .2rem}
+.copy{position:absolute;top:.45rem;right:.45rem;background:#343a4c;color:#cfd3dd;border:0;border-radius:6px;padding:.12rem .5rem;font-size:.72rem;cursor:pointer;opacity:.7}
+.copy:hover{opacity:1}
+.box{border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0;border-left:5px solid}
+.box.key{background:var(--soft-blue);border-color:var(--blue)}
+.box.analogy{background:var(--soft-green);border-color:var(--green)}
+.box.warn{background:var(--soft-orange);border-color:var(--orange)}
+.box.deep{background:var(--soft-purple);border-color:var(--purple)}
+.box .tag{display:block;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.2rem}
+.box.key .tag{color:var(--blue)} .box.analogy .tag{color:var(--green)} .box.warn .tag{color:var(--orange)} .box.deep .tag{color:var(--purple)}
+table{border-collapse:collapse;width:100%;margin:.7rem 0;font-size:.9rem;background:var(--card)}
+th,td{border-bottom:1px solid var(--line);padding:.4rem .6rem;text-align:left;vertical-align:top}
+th{background:#f4f1e9;font-weight:700}
+table.sym td,table.sym th{text-align:center}
+table.cs td:first-child{color:var(--dim)}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:.4rem;margin:.8rem 0}
+.flow .step{flex:1 1 140px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.65rem .8rem;font-size:.88rem}
+.flow .step b{display:block;color:var(--purple);font-size:.95rem}
+.flow .arr{align-self:center;color:var(--axis);font-size:1.3rem}
+figure{margin:1rem 0} figcaption{font-size:.86rem;color:var(--dim);text-align:center;margin-top:.3rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}
+.mini{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.85rem 1rem;font-size:.9rem}
+.mini h4{margin-top:0}
+.tierbox code{display:inline-block;margin:.12rem .08rem}
+.t3b{border-top:4px solid var(--purple)} .t2b{border-top:4px solid var(--blue)} .t1b{border-top:4px solid var(--axis)}
+svg.diag{width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;margin:.8rem 0}
+svg text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#1d2230}
+.goalbox{background:#fff;border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:10px;padding:.8rem 1rem;font-family:"JetBrains Mono",Menlo,monospace;font-size:.9rem;margin:.8rem 0}
+.goalbox .gl{display:flex;gap:1.5rem;align-items:baseline}
+.goalbox .hyp{min-width:12rem} .goalbox .turn{min-width:12rem;font-weight:700;color:var(--purple)}
+.goalbox .lbl{font-family:-apple-system,sans-serif;font-size:.82rem;color:var(--dim)}
+/* roadmap */
+.roadmap{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem;margin:1rem 0}
+.wk{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:12px;padding:.7rem .8rem;font-size:.84rem}
+.wkh{font-weight:800;color:var(--c);text-transform:uppercase;font-size:.74rem;letter-spacing:.08em}
+.wkn{font-weight:700;margin-bottom:.4rem}
+.wk ol{list-style:none;margin:0} .wk li{margin:.15rem 0;display:flex;justify-content:space-between;gap:.3rem}
+.wk a{color:var(--ink);text-decoration:none} .wk a:hover{color:var(--blue)}
+.wk li.isdone a{color:var(--green);text-decoration:line-through}
+.rn{display:inline-block;min-width:1.5rem;color:var(--dim);font-variant-numeric:tabular-nums}
+.rt{font-size:.7rem;white-space:nowrap}
+.t3{color:var(--purple)} .t2{color:var(--blue)} .t1{color:var(--axis)}
+/* day cards */
+details.day{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:.6rem 0;scroll-margin-top:1rem}
+details.day>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:.8rem;padding:.75rem 1rem}
+details.day>summary::-webkit-details-marker{display:none}
+details.day>summary::before{content:"▸";color:var(--axis);transition:transform .15s}
+details.day[open]>summary::before{transform:rotate(90deg)}
+details.day[open]>summary{border-bottom:1px solid var(--line)}
+.dn{font-weight:800;color:var(--purple);min-width:4rem}
+.dt{font-weight:700;flex:1}
+.tier{font-size:.8rem;white-space:nowrap}
+.mins{font-size:.78rem;color:var(--dim);white-space:nowrap;min-width:3.8rem;text-align:right}
+.chk{color:transparent;font-weight:800}
+details.day.isdone .chk{color:var(--green)}
+details.day.isdone .dt{color:var(--green)}
+.dbody{padding:.4rem 1.2rem 1rem}
+p.goal{background:var(--soft-gold);border-radius:8px;padding:.45rem .8rem;font-size:.93rem}
+.exh{margin-top:1.3rem;color:var(--teal);text-transform:uppercase;font-size:.78rem;letter-spacing:.08em}
+.ex{margin:.5rem 0 .7rem}
+.ex .q{margin-bottom:.3rem}
+details.sol{background:#f8f6f0;border:1px dashed var(--line);border-radius:8px;padding:.35rem .8rem}
+details.sol summary{cursor:pointer;font-size:.85rem;font-weight:700;color:var(--teal)}
+label.done{display:inline-flex;gap:.5rem;align-items:center;margin-top:.8rem;font-weight:700;color:var(--green);cursor:pointer;background:var(--soft-green);border-radius:8px;padding:.35rem .8rem}
+.toolbar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:1rem 0}
+button.btn{background:var(--purple);color:#fff;border:0;border-radius:8px;padding:.38rem .85rem;font:inherit;font-size:.86rem;cursor:pointer}
+button.btn.ghost{background:#efeaf9;color:var(--purple)}
+.bar{flex:1;min-width:160px;height:10px;background:#ece8de;border-radius:5px;overflow:hidden}
+.bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--teal));transition:width .2s}
+#donecount{font-weight:700;font-size:.9rem;color:var(--green)}
+.toc{columns:2;column-gap:2rem} .toc a{color:var(--ink);text-decoration:none} .toc a:hover{color:var(--blue)}
+#totop{position:fixed;right:1.2rem;bottom:1.2rem;background:var(--purple);color:#fff;border-radius:50%;width:42px;height:42px;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:1.2rem;opacity:.85}
+@media(max-width:820px){.grid2,.grid3,.roadmap{grid-template-columns:1fr}.toc{columns:1}.hero h1{font-size:2rem}.mins{display:none}}
+@media print{details.day,details.sol{display:block} details>*{display:block} #progress,#totop,.toolbar,.copy{display:none}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<a id="totop" href="#top" title="Back to top">↑</a>
+<div class="wrap" id="top">
+
+<header class="hero">
+<h1>Lean 4 in 30 Days: <span>From Zero to Effective</span></h1>
+<p class="sub">A daily plan ordered by the 80/20 rule. The skills you will use most come first, and the specialized topics come last.</p>
+<div class="chips">
+<span class="chip"><b>Prerequisites:</b> none (some programming helps)</span>
+<span class="chip"><b>Time:</b> 40–90 min/day</span>
+<span class="chip"><b>Stack:</b> Lean 4 + Mathlib</span>
+<span class="chip"><b>Outcome:</b> formalize textbook-level math and verify small programs</span>
+</div>
+</header>
+
+<h2 id="contents"><span class="num">§</span>Contents</h2>
+<ol class="toc">
+<li><a href="#why">What Lean is (one diagram)</a></li>
+<li><a href="#pareto">The 80/20: what matters most</a></li>
+<li><a href="#roadmap">30-day roadmap</a></li>
+<li><a href="#how">How to use this plan</a></li>
+<li><a href="#week-1">Week 1: Learn to read and write Lean</a></li>
+<li><a href="#week-2">Week 2: The power tools</a></li>
+<li><a href="#week-3">Week 3: Define your own objects</a></li>
+<li><a href="#week-4">Week 4: Real-world use</a></li>
+<li><a href="#cheat">One-page cheat sheet</a></li>
+<li><a href="#next">Resources and next steps</a></li>
+</ol>
+
+<h2 id="why"><span class="num">1</span>What Lean is</h2>
+<p class="lede">Lean is a programming language in which <b>statements are types</b> and <b>proofs are programs</b>. If your proof type-checks, it is correct.</p>
+
+<svg viewBox="0 0 900 250" class="diag" role="img" aria-label="How Lean checks a proof">
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#5d6678"/></marker></defs>
+<g font-size="14" text-anchor="middle">
+<rect x="10" y="95" width="160" height="64" rx="10" fill="#fdf1e6" stroke="#e2761b"/><text x="90" y="122" font-weight="700">You</text><text x="90" y="142" font-size="12.5">write tactics / terms</text>
+<rect x="230" y="95" width="170" height="64" rx="10" fill="#eaf1fd" stroke="#2d6cdf"/><text x="315" y="122" font-weight="700">Elaborator</text><text x="315" y="142" font-size="12.5">runs tactics, fills gaps</text>
+<rect x="460" y="95" width="170" height="64" rx="10" fill="#f2ecfc" stroke="#7a49d4"/><text x="545" y="122" font-weight="700">Proof term</text><text x="545" y="142" font-size="12.5">one big expression</text>
+<rect x="690" y="95" width="200" height="64" rx="10" fill="#e7f6ef" stroke="#1c9a68"/><text x="790" y="122" font-weight="700">Kernel ✓</text><text x="790" y="142" font-size="12.5">small, trusted type checker</text>
+<rect x="230" y="12" width="170" height="50" rx="10" fill="#faf4e1" stroke="#b8901a"/><text x="315" y="34" font-weight="700">Mathlib</text><text x="315" y="52" font-size="12.5">200k+ theorems + tactics</text>
+</g>
+<g stroke="#5d6678" stroke-width="2" fill="none" marker-end="url(#a1)">
+<line x1="170" y1="127" x2="228" y2="127"/><line x1="400" y1="127" x2="458" y2="127"/><line x1="630" y1="127" x2="688" y2="127"/>
+<line x1="315" y1="62" x2="315" y2="93"/>
+<path d="M315,159 C315,215 90,215 90,161"/>
+</g>
+<text x="205" y="232" font-size="13" fill="#e2761b" text-anchor="middle" font-weight="700">Infoview: goals and errors, live as you type</text>
+<text x="790" y="186" font-size="12.5" fill="#1c9a68" text-anchor="middle">Only this part must be trusted.</text>
+<text x="790" y="203" font-size="12.5" fill="#1c9a68" text-anchor="middle">Tactics and AI can be wrong;</text>
+<text x="790" y="220" font-size="12.5" fill="#1c9a68" text-anchor="middle">the kernel catches it.</text>
+</svg>
+<div class="grid3">
+<div class="mini"><h4>Why people use it</h4>Mathematicians use it to formalize research, as in the Liquid Tensor and FLT projects. Engineers use it to verify algorithms. AI labs use it as an automatic grader for machine-generated proofs.</div>
+<div class="mini"><h4>What "effective" means here</h4>You can state a claim precisely, find the relevant library lemmas, and finish proofs with the standard tactics, without needing to know Lean's internals.</div>
+<div class="mini"><h4>What we skip</h4>Universe levels, writing your own tactics, the foundations of dependent type theory, and category theory. All of these are useful later, and none of them is needed to become productive.</div>
+</div>
+
+<h2 id="pareto"><span class="num">2</span>The 80/20: what matters most</h2>
+<p class="lede">Six skills account for most of the productive work. The plan teaches them first and repeats them every day after.</p>
+<div class="grid3">
+<div class="mini"><h4>① Read the goal state</h4>Know at every moment what you have (the hypotheses) and what you need (⊢ the goal). <i>Days 4–7</i></div>
+<div class="mini"><h4>② About 15 core tactics</h4>Choose the tactic from the shape of the goal. <i>Days 4–8</i></div>
+<div class="mini"><h4>③ Find lemmas</h4><code>exact?</code>, Loogle, and the naming convention. Searching beats memorizing. <i>Day 9</i></div>
+<div class="mini"><h4>④ Let automation compute</h4><code>ring</code>, <code>linarith</code>, <code>omega</code>, <code>norm_num</code>, <code>simp</code>, <code>positivity</code>. <i>Day 8</i></div>
+<div class="mini"><h4>⑤ Structure proofs</h4><code>have</code>, <code>calc</code>, and induction, so that proofs read like math. <i>Days 10–11</i></div>
+<div class="mini"><h4>⑥ Debug quickly</h4>Know the ℕ and coercion traps, and know what the common errors mean. <i>Days 19, 24</i></div>
+</div>
+<h3>Tactics ranked by how often you will use them</h3>
+
+<div class="grid3">
+<div class="mini tierbox t3b"><h4>Tier 1: daily use (learn first)</h4><code>intro</code> <code>exact</code> <code>apply</code> <code>rw</code> <code>simp</code> <code>constructor</code> <code>obtain</code> <code>rcases</code> <code>use</code> <code>have</code> <code>linarith</code> <code>ring</code> <code>norm_num</code> <code>omega</code> <code>exact?</code></div>
+<div class="mini tierbox t2b"><h4>Tier 2: weekly use</h4><code>induction</code> <code>calc</code> <code>by_contra</code> <code>push Not</code> <code>positivity</code> <code>gcongr</code> <code>nlinarith</code> <code>refine</code> <code>by_cases</code> <code>ext</code> <code>specialize</code> <code>unfold</code> <code>field_simp</code> <code>norm_cast</code> <code>push_cast</code> <code>exact_mod_cast</code> <code>aesop</code></div>
+<div class="mini tierbox t1b"><h4>Tier 3: look up when needed</h4><code>conv</code> <code>congr</code> <code>split_ifs</code> <code>interval_cases</code> <code>decide</code> <code>subst</code> <code>generalize</code> <code>choose</code> <code>lift</code> <code>filter_upwards</code> <code>zify</code> <code>qify</code> and many others</div>
+</div>
+
+
+<h2 id="roadmap"><span class="num">3</span>30-day roadmap</h2>
+<p class="lede">Ratings show 80/20 weight: <span class="t3">★★★ core</span> (do not skip), <span class="t2">★★ high value</span>, <span class="t1">★ nice to have</span>. If time is short, do every ★★★ day and skim the rest.</p>
+<div class="roadmap"><div class="wk" style="--c:var(--blue)"><div class="wkh">Week 1</div><div class="wkn">Learn to read and write Lean</div><ol><li><a href="#day-1"><span class="rn">1</span>Setup and first contact</a> <span class="rt t3">★★★</span></li><li><a href="#day-2"><span class="rn">2</span>Values, types, functions</a> <span class="rt t3">★★★</span></li><li><a href="#day-3"><span class="rn">3</span>Propositions are types, proofs are values</a> <span class="rt t3">★★★</span></li><li><a href="#day-4"><span class="rn">4</span>Tactic mode and the goal state</a> <span class="rt t3">★★★</span></li><li><a href="#day-5"><span class="rn">5</span>Rewriting and simp</a> <span class="rt t3">★★★</span></li><li><a href="#day-6"><span class="rn">6</span>Logic: and, or, iff, not</a> <span class="rt t3">★★★</span></li><li><a href="#day-7"><span class="rn">7</span>Quantifiers and week 1 review</a> <span class="rt t3">★★★</span></li></ol></div><div class="wk" style="--c:var(--purple)"><div class="wkh">Week 2</div><div class="wkn">The power tools (the 80% point)</div><ol><li><a href="#day-8"><span class="rn">8</span>Automation: the heavy lifters</a> <span class="rt t3">★★★</span></li><li><a href="#day-9"><span class="rn">9</span>Finding lemmas (the #1 productivity skill)</a> <span class="rt t3">★★★</span></li><li><a href="#day-10"><span class="rn">10</span>Induction</a> <span class="rt t3">★★★</span></li><li><a href="#day-11"><span class="rn">11</span>Structured proofs: have, calc, suffices</a> <span class="rt t3">★★★</span></li><li><a href="#day-12"><span class="rn">12</span>Inequalities</a> <span class="rt t2">★★</span></li><li><a href="#day-13"><span class="rn">13</span>Case analysis</a> <span class="rt t2">★★</span></li><li><a href="#day-14"><span class="rn">14</span>Proof by contradiction and week 2 review</a> <span class="rt t2">★★</span></li></ol></div><div class="wk" style="--c:var(--teal)"><div class="wkh">Week 3</div><div class="wkn">Define your own objects</div><ol><li><a href="#day-15"><span class="rn">15</span>Inductive types and pattern matching</a> <span class="rt t2">★★</span></li><li><a href="#day-16"><span class="rn">16</span>Structures and type classes</a> <span class="rt t2">★★</span></li><li><a href="#day-17"><span class="rn">17</span>Proving properties of your own functions</a> <span class="rt t2">★★</span></li><li><a href="#day-18"><span class="rn">18</span>Sets and functions</a> <span class="rt t2">★★</span></li><li><a href="#day-19"><span class="rn">19</span>Numbers, coercions, and their pitfalls</a> <span class="rt t3">★★★</span></li><li><a href="#day-20"><span class="rn">20</span>The algebraic hierarchy and generality</a> <span class="rt t2">★★</span></li><li><a href="#day-21"><span class="rn">21</span>Recursion and termination</a> <span class="rt t1">★</span></li></ol></div><div class="wk" style="--c:var(--green)"><div class="wkh">Week 4</div><div class="wkn">Real-world use</div><ol><li><a href="#day-22"><span class="rn">22</span>Number theory and big operators</a> <span class="rt t2">★★</span></li><li><a href="#day-23"><span class="rn">23</span>A taste of analysis: limits by hand</a> <span class="rt t2">★★</span></li><li><a href="#day-24"><span class="rn">24</span>Debugging: reading errors and getting unstuck</a> <span class="rt t3">★★★</span></li><li><a href="#day-25"><span class="rn">25</span>Projects, files, namespaces</a> <span class="rt t2">★★</span></li><li><a href="#day-26"><span class="rn">26</span>Lean as a programming language</a> <span class="rt t1">★</span></li><li><a href="#day-27"><span class="rn">27</span>Lean with AI assistants</a> <span class="rt t2">★★</span></li><li><a href="#day-28"><span class="rn">28</span>Capstone 1: there are infinitely many primes</a> <span class="rt t2">★★</span></li><li><a href="#day-29"><span class="rn">29</span>Reading Mathlib and the community</a> <span class="rt t1">★</span></li><li><a href="#day-30"><span class="rn">30</span>Capstone 2 and what to learn next</a> <span class="rt t2">★★</span></li></ol></div></div>
+
+<h2 id="how"><span class="num">4</span>How to use this plan</h2>
+<div class="flow">
+<div class="step"><b>10 min: read</b>the day's idea and examples</div><div class="arr">→</div>
+<div class="step"><b>25 min: type</b>every example yourself. Do not paste. Watch the Infoview after each line.</div><div class="arr">→</div>
+<div class="step"><b>15 min: practice</b>Try each exercise before opening the solution.</div><div class="arr">→</div>
+<div class="step"><b>Review</b>Days 7, 14, 21: redo earlier exercises from memory.</div>
+</div>
+<div class="box warn"><span class="tag">About the code</span>Every example and solution on this page compiles against Lean v4.37.0-rc1 with Mathlib (checked 2026-11-23). Mathlib renames lemmas regularly, so if a name fails in a later version, use <code>exact?</code> or Loogle (Day 9). Learning to do this is part of the course.</div>
+<div class="toolbar">
+<button class="btn" id="expand">Expand all days</button>
+<button class="btn ghost" id="collapse">Collapse all</button>
+<div class="bar"><div id="donebar"></div></div><span id="donecount">0 / 30 days</span>
+<button class="btn ghost" id="reset" title="Clear saved progress">Reset progress</button>
+</div>
+
+<h2 id="week-1" style="--c:var(--blue)"><span class="num">Week 1</span>Learn to read and write Lean</h2><p class="lede">Read goal states, write basic definitions, and prove logic and equality statements.</p>
+
+<details class="day" id="day-1" data-day="1">
+<summary><span class="dn">Day 1</span><span class="dt">Setup and first contact</span><span class="tier t3" title="Core">★★★</span><span class="mins">45 min</span><span class="chk">✓</span></summary>
+<div class="dbody">
+<p class="goal"><b>Goal:</b> Get Lean running, type your first commands, and learn how to read the Infoview.</p>
+
+<p><b>Lean 4</b> is a programming language and a proof assistant. You write definitions and proofs; Lean checks every step. The library <b>Mathlib</b> provides most of undergraduate math and many tactics.</p>
+<div class="grid2">
+<div class="mini"><h4>Zero install (start here today)</h4>Open <a href="https://live.lean-lang.org">live.lean-lang.org</a>. It already includes Mathlib. The right pane is the <b>Infoview</b>.</div>
+<div class="mini"><h4>Local setup (do it this week)</h4>Install VS Code and the <b>Lean 4</b> extension, which offers to install <code>elan</code> (the version manager). On macOS you can instead run <code>brew install elan-init</code>. <code>lake</code> is the build tool.</div>
+</div>
+<pre class="sh"><code># Create a project that depends on Mathlib
+lake +leanprover-community/mathlib4:lean-toolchain new my_lean math
+cd my_lean
+lake exe cache get      # download prebuilt Mathlib (safe to re-run)
+code .                  # open in VS Code; edit MyLean/Basic.lean</code></pre>
+<p>Type this into a file and move your cursor line by line. The Infoview shows the output at the cursor.</p>
+<pre class="lean"><code>import Mathlib
+
+#eval 2 + 3            -- 5
+#eval 2 ^ 100          -- 1267650600228229401496703205376 (exact)
+#check 2 + 3           -- 2 + 3 : ℕ
+#check (2 : ℝ) + 3     -- 2 + 3 : ℝ
+
+example : 2 + 3 = 5 := by norm_num   -- your first proof</code></pre>
+<h4>Typing symbols</h4>
+<p>Type a backslash and a name; the editor replaces it. To learn how to type any symbol, hover over it.</p>
+<table class="sym"><tr><th>Type</th><th>Get</th><th>Type</th><th>Get</th><th>Type</th><th>Get</th></tr>
+<tr><td><code>\to</code></td><td>→</td><td><code>\and</code></td><td>∧</td><td><code>\or</code></td><td>∨</td></tr>
+<tr><td><code>\not</code></td><td>¬</td><td><code>\iff</code></td><td>↔</td><td><code>\forall</code></td><td>∀</td></tr>
+<tr><td><code>\exists</code></td><td>∃</td><td><code>\le</code> / <code>\ge</code></td><td>≤ / ≥</td><td><code>\ne</code></td><td>≠</td></tr>
+<tr><td><code>\N</code> / <code>\Z</code></td><td>ℕ / ℤ</td><td><code>\Q</code> / <code>\R</code></td><td>ℚ / ℝ</td><td><code>\l</code></td><td>←</td></tr>
+<tr><td><code>\&lt;</code> / <code>\&gt;</code></td><td>⟨ / ⟩</td><td><code>\.</code></td><td>·</td><td><code>\in</code></td><td>∈</td></tr>
+<tr><td><code>\cap</code> / <code>\cup</code></td><td>∩ / ∪</td><td><code>\subseteq</code></td><td>⊆</td><td><code>\-1</code></td><td>⁻¹</td></tr>
+<tr><td><code>\_1</code></td><td>₁</td><td><code>\sum</code></td><td>∑</td><td><code>\|-</code></td><td>⊢</td></tr>
+</table>
+
+<div class="box warn"><span class="tag">Pitfall / tip</span>If the Infoview is empty, your cursor is probably on a blank line, or Mathlib is still loading (the first <code>import Mathlib</code> takes a while). In VS Code, Ctrl+Shift+Enter toggles the Infoview.</div>
+<h4 class="exh">Practice</h4>
+<div class="ex"><div class="q"><b>1.</b> Predict the output, then run it: <code>#eval 7 / 2</code>, <code>#eval 7 - 10</code>, <code>#eval (7 : ℤ) - 10</code>, <code>#eval 2 ^ 10</code>.</div><details class="sol"><summary>Solution</summary><code>3</code>, <code>0</code>, <code>-3</code>, <code>1024</code>. On ℕ, division rounds down and subtraction stops at 0. Day 19 covers this.</details></div><div class="ex"><div class="q"><b>2.</b> Run <code>#check Nat.add_comm</code>. Read the result aloud.</div><details class="sol"><summary>Solution</summary><code>Nat.add_comm (n m : ℕ) : n + m = m + n</code>. In words: for any naturals n and m, n + m = m + n. A theorem is a function: give it n and m, and it returns a proof.</details></div>
+<label class="done"><input type="checkbox" data-done="1"> Mark Day 1 complete</label>
+</div>
+</details>
+
+<details class="day" id="day-2" data-day="2">
+<summary><span class="dn">Day 2</span><span class="dt">Values, types, functions</span><span class="tier t3" title="Core">★★★</span><span class="mins">50 min</span><span class="chk">✓</span></summary>
+<div class="dbody">
+<p class="goal"><b>Goal:</b> Read and write basic definitions. Know the difference between #eval and #check.</p>
+
+<p>Every expression has a type. Read <code>a : T</code> as "a has type T". A function from ℕ to ℕ has type <code>ℕ → ℕ</code>. A function with several arguments is a chain of arrows: <code>ℕ → ℕ → ℕ</code>. This is called <i>currying</i>, so <code>add 2</code> is a valid function on its own.</p>
+<pre class="lean"><code>def double (n : ℕ) : ℕ := 2 * n
+#eval double 21              -- 42
+#check double                -- double (n : ℕ) : ℕ
+
+def add (a b : ℕ) : ℕ := a + b
+#check add 2                 -- add 2 : ℕ → ℕ   (partial application)
+
+#eval (fun x =&gt; x * x) 7     -- 49   anonymous function
+#eval [1, 2, 3].map double   -- [2, 4, 6]
+#eval &quot;Lean&quot; ++ &quot; 4&quot;         -- &quot;Lean 4&quot;
+#eval if 3 &lt; 5 then &quot;yes&quot; else &quot;no&quot;
+
+-- Two different questions you can ask Lean:
+#eval double 5    -- &quot;compute this&quot;         → 10
+#check double 5   -- &quot;what type is this?&quot;   → double 5 : ℕ</code></pre>
+<div class="box key"><span class="tag">Mental model</span>A <b>type</b> is a set of possible values with an interface. Lean has no <code>null</code> and no exceptions in pure code, and every function is total. That is why <code>7 - 10 = 0</code> on ℕ and <code>x / 0 = 0</code>.</div>
+
+
+<h4 class="exh">Practice</h4>
+<div class="ex"><div class="q"><b>1.</b> Define <code>square : ℕ → ℕ</code> and <code>isEven : ℕ → Bool</code>. Use them to list the even numbers below 10.</div><details class="sol"><summary>Solution</summary><pre class="lean"><code>def square (n : ℕ) : ℕ := n * n
+def isEven (n : ℕ) : Bool := n % 2 == 0
+
+#eval square 12                        -- 144
+#eval (List.range 10).filter isEven    -- [0, 2, 4, 6, 8]</code></pre></details></div><div class="ex"><div class="q"><b>2.</b> What is the type of <code>fun (x : ℕ) (y : ℕ) =&gt; x + y</code>? Check your answer with <code>#check</code>.</div><details class="sol"><summary>Solution</summary><code>ℕ → ℕ → ℕ</code>, which means <code>ℕ → (ℕ → ℕ)</code>.</details></div>
+<label class="done"><input type="checkbox" data-done="2"> Mark Day 2 complete</label>
+</div>
+</details>
+
+<details class="day" id="day-3" data-day="3">
+<summary><span class="dn">Day 3</span><span class="dt">Propositions are types, proofs are values</span><span class="tier t3" title="Core">★★★</span><span class="mins">50 min</span><span class="chk">✓</span></summary>
+<div class="dbody">
+<p class="goal"><b>Goal:</b> Understand the one idea Lean is built on. A theorem is a type, and a proof is a value of that type.</p>
+
+<p>A statement such as <code>2 + 2 = 4</code> has type <code>Prop</code>. A <b>proof</b> of it is a value of that type. Lean checks a proof the same way it type-checks a program. This correspondence is called <b>Curry–Howard</b>.</p>
+<table>
+<tr><th>Logic</th><th>Lean</th><th>A proof is…</th></tr>
+<tr><td>P implies Q</td><td><code>P → Q</code></td><td>a function that turns a proof of P into a proof of Q</td></tr>
+<tr><td>P and Q</td><td><code>P ∧ Q</code></td><td>a pair <code>⟨hp, hq⟩</code></td></tr>
+<tr><td>P or Q</td><td><code>P ∨ Q</code></td><td><code>Or.inl hp</code> or <code>Or.inr hq</code>, tagged with the side that holds</td></tr>
+<tr><td>not P</td><td><code>¬P</code>, which means <code>P → False</code></td><td>a function from P to the empty type False</td></tr>
+<tr><td>for all x, P x</td><td><code>∀ x, P x</code></td><td>a function that takes x and returns a proof of P x</td></tr>
+<tr><td>some x has P</td><td><code>∃ x, P x</code></td><td>a pair <code>⟨witness, proof⟩</code></td></tr>
+</table>
+<pre class="lean"><code>#check 2 + 2 = 4                 -- 2 + 2 = 4 : Prop   (a statement)
+
+theorem two_add_two : 2 + 2 = 4 := rfl    -- rfl: &quot;both sides compute to the same value&quot;
+-- example : 2 + 2 = 5 := rfl             -- ✗ error: Lean refuses
+
+example (p q : Prop) (hp : p) (hq : q) : p ∧ q := ⟨hp, hq⟩
+example (p q : Prop) (h : p ∧ q) : q ∧ p := ⟨h.2, h.1⟩
+example (p q : Prop) (hpq : p → q) (hp : p) : q := hpq hp   -- modus ponens is function application
+
+theorem todo (p : Prop) : p := by sorry   -- placeholder. Lean warns but accepts it for now.</code></pre>
+<p><code>theorem</code> and <code>example</code> both mean "here is a statement and its proof". An <code>example</code> has no name, so you cannot reuse it later. Use <code>sorry</code> to postpone a step, and remove every <code>sorry</code> before you call the proof finished.</p>
+
+
+<h4 class="exh">Practice</h4>
+<div class="ex"><div class="q"><b>1.</b> Give a term-mode proof of <code>example (p q : Prop) (hp : p) : p ∨ q</code>.</div><details class="sol"><summary>Solution</summary><pre class="lean"><code>example (p q : Prop) (hp : p) : p ∨ q := Or.inl hp</code></pre></details></div><div class="ex"><div class="q"><b>2.</b> Give a term-mode proof of <code>example (p q r : Prop) (hpq : p → q) (hqr : q → r) : p → r</code>.</div><details class="sol"><summary>Solution</summary><pre class="lean"><code>example (p q r : Prop) (hpq : p → q) (hqr : q → r) : p → r :=
+  fun hp =&gt; hqr (hpq hp)     -- composition of functions</code></pre></details></div>
+<label class="done"><input type="checkbox" data-done="3"> Mark Day 3 complete</label>
+</div>
+</details>
+
+<details class="day" id="day-4" data-day="4">
+<summary><span class="dn">Day 4</span><span class="dt">Tactic mode and the goal state</span><span class="tier t3" title="Core">★★★</span><span class="mins">60 min</span><span class="chk">✓</span></summary>
+<div class="dbody">
+<p class="goal"><b>Goal:</b> The most important skill: read the goal state and change it one tactic at a time.</p>
+
+<p>Term proofs are hard to write by hand. After <code>by</code> you enter <b>tactic mode</b>. Each tactic transforms the current <b>goal</b>, and the Infoview shows the result after each line.</p>
+<div class="goalbox">
+<div class="gl"><span class="hyp">p q r : Prop</span><span class="lbl">← context: what you <b>have</b></span></div>
+<div class="gl"><span class="hyp">hpq : p → q</span></div>
+<div class="gl"><span class="hyp">hqr : q → r</span></div>
+<div class="gl"><span class="turn">⊢ p → r</span><span class="lbl">← goal: what you must <b>prove</b></span></div>
+</div>
+<figure><div class="flow">
+<div class="step"><b>Read</b>the goal and hypotheses</div><div class="arr">→</div>
+<div class="step"><b>Choose</b>a tactic based on the goal's shape</div><div class="arr">→</div>
+<div class="step"><b>Watch</b>the goal change</div><div class="arr">→</div>
+<div class="step"><b>Repeat</b>until "No goals"</div></div>
+<figcaption>The core loop. All Lean work is this loop.</figcaption></figure>
+<pre class="lean"><code>example (p q r : Prop) (hpq : p → q) (hqr : q → r) : p → r := by
+  intro hp        -- adds hp : p,   goal ⊢ r
+  apply hqr       -- r follows from q, so goal ⊢ q
+  apply hpq       -- q follows from p, so goal ⊢ p
+  exact hp        -- No goals ✓
+
+example (p q : Prop) (hp : p) (hq : q) : p ∧ q := by
+  constructor     -- splits into two goals: ⊢ p  and  ⊢ q
+  · exact hp      -- &quot;·&quot; focuses on the first goal
+  · exact hq</code></pre>
+<table><tr><th>Tactic</th><th>Use it when</th></tr>
+<tr><td><code>intro h</code></td><td>the goal is <code>P → Q</code>, <code>∀ x, …</code>, or <code>¬P</code>. It moves the assumption into the context.</td></tr>
+<tr><td><code>exact e</code></td><td>you have a term <code>e</code> whose type is exactly the goal</td></tr>
+<tr><td><code>apply f</code></td><td><code>f : A → B</code> and the goal is <code>B</code>. The goal becomes <code>A</code>. This is backward reasoning.</td></tr>
+<tr><td><code>constructor</code></td><td>the goal is <code>P ∧ Q</code> or <code>P ↔ Q</code>. It splits the goal into parts.</td></tr>
+<tr><td><code>assumption</code></td><td>the goal is already one of the hypotheses</td></tr>
+<tr><td><code>rfl</code></td><td>the goal is <code>a = a</code>, up to computation</td></tr>
+</table>
+<div class="box analogy"><span class="tag">Optional drill</span>The <a href="https://adam.math.hhu.de/#/g/leanprover-community/nng4">Natural Number Game</a> is a browser game that drills this loop. Playing 15 minutes a day during Days 4 to 10 helps a lot.</div>
+
+<div class="box warn"><span class="tag">Pitfall / tip</span>Always look at the Infoview before you write the next tactic. Beginners who type several tactics without looking get stuck quickly.</div>
+<h4 class="exh">Practice</h4>
+<div class="ex"><div class="q"><b>1.</b> <code>example (p q : Prop) (hp : p) : p ∨ q</code>, in tactic mode.</div><details class="sol"><summary>Solution</summary><pre class="lean"><code>example (p q : Prop) (hp : p) : p ∨ q := by
+  left
+  exact hp</code></pre></details></div><div class="ex"><div class="q"><b>2.</b> <code>example (p q r : Prop) (h : p → q → r) (hp : p) (hq : q) : r</code>, using <code>apply</code>.</div><details class="sol"><summary>Solution</summary><pre class="lean"><code>example (p q r : Prop) (h : p → q → r) (hp : p) (hq : q) : r := by
+  apply h          -- two new goals: ⊢ p and ⊢ q
+  · exact hp
+  · exact hq</code></pre></details></div>
+<label class="done"><input type="checkbox" data-done="4"> Mark Day 4 complete</label>
+</div>
+</details>
+
+<details class="day" id="day-5" data-day="5">
+<summary><span class="dn">Day 5</span><span class="dt">Rewriting and simp</span><span class="tier t3" title="Core">★★★</span><span class="mins">55 min</span><span class="chk">✓</span></summary>
+<div class="dbody">
+<p class="goal"><b>Goal:</b> Use equations to transform goals. This is how most algebra-style proofs work.</p>
+
+<p><code>rw [h]</code> uses <code>h : a = b</code> to replace <code>a</code> with <code>b</code> in the goal. <code>rw [← h]</code> replaces <code>b</code> with <code>a</code>. <code>rw [h] at h2</code> rewrites inside a hypothesis. After rewriting, <code>rw</code> tries <code>rfl</code> automatically.</p>
+<p><code>simp</code> rewrites repeatedly with thousands of lemmas tagged <code>@[simp]</code> until nothing more applies. <code>simp only [l₁, l₂]</code> uses only the lemmas you list, which makes the proof predictable. <code>simp?</code> tells you which lemmas it used.</p>
+<pre class="lean"><code>example (a b c : ℕ) (h₁ : a = b) (h₂ : b = c) : a = c := by
+  rw [h₁, h₂]                 -- ⊢ c = c, closed by rfl automatically
+
+example (a b c : ℕ) : a * b * c = b * (a * c) := by
+  rw [mul_comm a b]           -- ⊢ b * a * c = b * (a * c)
+  rw [mul_assoc]              -- ⊢ b * (a * c) = b * (a * c)  ✓
+
+example (a b : ℕ) (h : a + 0 = b) : a = b := by
+  rw [Nat.add_zero] at h      -- h : a = b
+  exact h
+
+example (xs : List ℕ) : (xs ++ []).length = xs.length := by simp
+example (a : ℕ) : a + 0 * a = a := by simp</code></pre>
+<div class="box warn"><span class="tag">How rw matches</span><code>rw</code> matches the <b>syntax</b> of the left-hand side. It will not rewrite <code>a + b</code> using a lemma about <code>b + a</code>. The lemma's variables are filled in by the <b>first</b> match, and then every occurrence of that instance is rewritten.</div>
+
+
+<h4 class="exh">Practice</h4>
+<div class="ex"><div class="q"><b>1.</b> <code>example (a b c : ℕ) (h : a = b) (h2 : b = c) : a + 1 = c + 1</code></div><details class="sol"><summary>Solution</summary><pre class="lean"><code>example (a b c : ℕ) (h : a = b) (h2 : b = c) : a + 1 = c + 1 := by
+  rw [h, h2]</code></pre></details></div><div class="ex"><div class="q"><b>2.</b> <code>example (a b : ℝ) : a * b * 2 = 2 * (b * a)</code> using only <code>rw</code> with <code>mul_comm</code>.</div><details class="sol"><summary>Solution</summary><pre class="lean"><code>example (a b : ℝ) : a * b * 2 = 2 * (b * a) := by
+  rw [mul_comm a b, mul_comm (b * a) 2]
+-- On Day 8 you will prove this with <code>ring</code> in one word.</code></pre></details></div><div class="ex"><div class="q"><b>3.</b> <code>example (xs : List ℕ) : (xs ++ []).reverse = xs.reverse</code></div><details class="sol"><summary>Solution</summary><pre class="lean"><code>example (xs : List ℕ) : (xs ++ []).reverse = xs.reverse := by simp</code></pre></details></div>
+<label class="done"><input type="checkbox" data-done="5"> Mark Day 5 complete</label>
+</div>
+</details>
+
+<details class="day" id="day-6" data-day="6">
+<summary><span class="dn">Day 6</span><span class="dt">Logic: and, or, iff, not</span><span class="tier t3" title="Core">★★★</span><span class="mins">60 min</span><span class="chk">✓</span></summary>
+<div class="dbody">
+<p class="goal"><b>Goal:</b> Learn the two moves for every connective: how to prove it, and how to use it.</p>
+
+<p>Every logical symbol has a tactic that <b>proves</b> it when it is the goal, and a tactic that <b>uses</b> it when it is a hypothesis. Most of the time you can tell which tactic to use from this table.</p>
+<table class="intro-elim">
+<tr><th>Shape</th><th>When it is the goal, prove it with</th><th>When it is a hypothesis <code>h</code>, use it with</th></tr>
+<tr><td><code>P → Q</code></td><td><code>intro hp</code></td><td><code>apply h</code>, or <code>h hp</code></td></tr>
+<tr><td><code>P ∧ Q</code></td><td><code>constructor</code>, or <code>exact ⟨hp, hq⟩</code></td><td><code>obtain ⟨hp, hq⟩ := h</code>, or <code>h.1</code> and <code>h.2</code></td></tr>
+<tr><td><code>P ∨ Q</code></td><td><code>left</code> or <code>right</code></td><td><code>rcases h with hp | hq</code> (gives two cases)</td></tr>
+<tr><td><code>P ↔ Q</code></td><td><code>constructor</code> (two directions)</td><td><code>h.mp</code>, <code>h.mpr</code>, or <code>rw [h]</code></td></tr>
+<tr><td><code>¬P</code></td><td><code>intro hp</code>, then prove <code>False</code></td><td><code>exact absurd hp h</code>, or <code>h hp : False</code></td></tr>
+<tr><td><code>False</code></td><td><code>contradiction</code>, or <code>exfalso</code> first</td><td><code>exact h.elim</code></td></tr>
+<tr><td><code>∀ x, P x</code></td><td><code>intro x</code></td><td><code>h a</code>, or <code>specialize h a</code></td></tr>
+<tr><td><code>∃ x, P x</code></td><td><code>use a</code></td><td><code>obtain ⟨x, hx⟩ := h</code></td></tr>
+<tr><td><code>a = b</code></td><td><code>rfl</code>, <code>rw</code>, <code>simp</code>, <code>ring</code></td><td><code>rw [h]</code>, or <code>subst h</code></td></tr>
+</table>
+<pre class="lean"><code>example (p q : Prop) (h : p ∧ q) : q ∧ p := by
+  obtain ⟨hp, hq⟩ := h
+  exact ⟨hq, hp⟩
+
+example (p q : Prop) (h : p ∨ q) : q ∨ p := by
+  rcases h with hp | hq
+  · right; exact hp
+  · left; exact hq
+
+example (p q : Prop) : p ∧ q ↔ q ∧ p := by
+  constructor
+  · rintro ⟨hp, hq⟩; exact ⟨hq, hp⟩     -- rintro = intro + pattern matching
+  · rintro ⟨hq, hp⟩; exact ⟨hp, hq⟩
+
+example (p : Prop) (hp : p) : ¬¬p := by
+  intro hnp            -- hnp : ¬p,  ⊢ False
+  exact hnp hp</code></pre>
+<div class="box warn"><span class="tag">Pitfall / tip</span>Lean 4 uses <code>obtain</code> and <code>rcases</code>. If an AI tool or an old blog post writes <code>cases h with x hx</code>, that is Lean 3 syntax and will not work.</div>
+<h4 class="exh">Practice</h4>
+<div class="ex"><div class="q"><b>1.</b> <code>example (p q r : Prop) : p ∧ (q ∧ r) → (p ∧ q) ∧ r</code></div><details class="sol"><summary>Solution</summary><pre class="lean"><code>example (p q r : Prop) : p ∧ (q ∧ r) → (p ∧ q) ∧ r := by
+  rintro ⟨hp, hq, hr⟩       -- nested patterns flatten
+  exact ⟨⟨hp, hq⟩, hr⟩</code></pre></details></div><div class="ex"><div class="q"><b>2.</b> <code>example (p q : Prop) : ¬(p ∨ q) → ¬p</code></div><details class="sol"><summary>Solution</summary><pre class="lean"><code>example (p q : Prop) : ¬(p ∨ q) → ¬p := by
+  intro h hp
+  exact h (Or.inl hp)</code></pre></details></div><div class="ex"><div class="q"><b>3.</b> Contrapositive: <code>example (p q : Prop) : (p → q) → (¬q → ¬p)</code></div><details class="sol"><summary>Solution</summary><pre class="lean"><code>example (p q : Prop) : (p → q) → (¬q → ¬p) := by
+  intro hpq hnq hp
+  exact hnq (hpq hp)</code></pre></details></div>
+<label class="done"><input type="checkbox" data-done="6"> Mark Day 6 complete</label>
+</div>
+</details>
+
+<details class="day" id="day-7" data-day="7">
+<summary><span class="dn">Day 7</span><span class="dt">Quantifiers and week 1 review</span><span class="tier t3" title="Core">★★★</span><span class="mins">60 min</span><span class="chk">✓</span></summary>
+<div class="dbody">
+<p class="goal"><b>Goal:</b> Prove and use ∀ and ∃ statements. Consolidate week 1.</p>
+
+<p>To prove <code>∀ x, P x</code>, use <code>intro x</code>: you are handed an arbitrary x. To prove <code>∃ x, P x</code>, use <code>use a</code>: you choose the witness. A hypothesis <code>h : ∀ x, P x</code> is a function, so <code>h 3 : P 3</code>. A hypothesis <code>h : ∃ x, P x</code> can be unpacked with <code>obtain ⟨x, hx⟩ := h</code>.</p>
+<pre class="lean"><code>example : ∀ n : ℕ, n + 0 = n := by
+  intro n
+  simp
+
+example : ∃ x : ℝ, 2 &lt; x ∧ x &lt; 3 := by
+  use 5 / 2          -- choose the witness. Goal: 2 &lt; 5/2 ∧ 5/2 &lt; 3
+  norm_num           -- arithmetic on concrete numbers (Day 8)
+
+example (f : ℕ → ℕ) (h : ∀ x, f x = 2 * x) : ∃ y, f y = 10 := by
+  use 5
+  simp [h]           -- f 5 = 2 * 5 = 10
+
+example (h : ∃ n : ℕ, n &gt; 3) : ∃ m : ℕ, m &gt; 2 := by
+  obtain ⟨n, hn⟩ := h
+  use n
+  omega              -- linear arithmetic on ℕ (Day 8)</code></pre>
+<div class="box deep"><span class="tag">Week 1 checkpoint</span>You should now be able to: (1) read a goal state, (2) choose intro, exact, apply, constructor, left/right, use, obtain, or rcases from the goal's shape, and (3) use <code>rw</code> and <code>simp</code>. If any of these is shaky, repeat the Day 6 exercises from memory before moving on.</div>
+
+
+<h4 class="exh">Practice</h4>
+<div class="ex"><div class="q"><b>1.</b> <code>example : ∃ x : ℕ, x + 3 = 10</code></div><details class="sol"><summary>Solution</summary><pre class="lean"><code>example : ∃ x : ℕ, x + 3 = 10 := ⟨7, rfl⟩     -- term mode: witness plus proof</code></pre></details></div><div class="ex"><div class="q"><b>2.</b> <code>example (f : ℕ → ℕ) (h : ∀ n, f n &gt; n) : ∃ m, f m &gt; 5</code></div><details class="sol"><summary>Solution</summary><pre class="lean"><code>example (f : ℕ → ℕ) (h : ∀ n, f n &gt; n) : ∃ m, f m &gt; 5 := by
+  use 5
+  exact h 5</code></pre></details></div><div class="ex"><div class="q"><b>3.</b> Review: <code>example : ∀ x : ℝ, ∃ y, y &gt; x</code></div><details class="sol"><summary>Solution</summary><pre class="lean"><code>example : ∀ x : ℝ, ∃ y, y &gt; x := by
+  intro x
+  use x + 1
+  exact lt_add_one x</code></pre></details></div>
+<label class="done"><input type="checkbox" data-done="7"> Mark Day 7 complete</label>
+</div>
+</details>
+<h2 id="week-2" style="--c:var(--purple)"><span class="num">Week 2</span>The power tools (the 80% point)</h2><p class="lede">Automation, lemma search, induction, and structured proofs. After this week you can prove textbook-level facts.</p>
+
+<details class="day" id="day-8" data-day="8">
+<summary><span class="dn">Day 8</span><span class="dt">Automation: the heavy lifters</span><span class="tier t3" title="Core">★★★</span><span class="mins">60 min</span><span class="chk">✓</span></summary>
+<div class="dbody">
+<p class="goal"><b>Goal:</b> Let tactics do the routine work. This is the biggest time saver in Lean.</p>
+
+<table><tr><th>Tactic</th><th>Closes goals that are…</th><th>Notes</th></tr>
+<tr><td><code>ring</code></td><td>equalities in commutative (semi)rings</td><td>Ignores hypotheses. Pure algebra only.</td></tr>
+<tr><td><code>linarith</code></td><td>linear (in)equalities that follow from hypotheses (ℝ, ℚ, ordered fields)</td><td>Treats <code>x*y</code> as an opaque atom.</td></tr>
+<tr><td><code>nlinarith</code></td><td>like linarith, but also multiplies hypotheses together</td><td>Give hints: <code>nlinarith [sq_nonneg (a - b)]</code></td></tr>
+<tr><td><code>omega</code></td><td>linear arithmetic on ℕ and ℤ, including <code>%</code> and <code>/</code> by constants</td><td>The right tool for ℕ subtraction.</td></tr>
+<tr><td><code>norm_num</code></td><td>facts about concrete numbers, such as <code>2^10 = 1024</code> or <code>Nat.Prime 97</code></td><td>Can be combined with simp lemmas.</td></tr>
+<tr><td><code>positivity</code></td><td><code>0 &lt; e</code>, <code>0 ≤ e</code>, <code>e ≠ 0</code> from the structure of <code>e</code></td><td>Works for squares, exp, sums of positives, and so on.</td></tr>
+<tr><td><code>decide</code></td><td>finite, decidable statements</td><td>Can be slow on large instances.</td></tr>
+<tr><td><code>simp</code>, <code>aesop</code></td><td>rewriting cleanup, and logic or set "obvious" steps</td><td><code>aesop</code> runs a general proof search.</td></tr>
+<tr><td><code>field_simp</code></td><td>clears denominators (needs <code>≠ 0</code> facts)</td><td>Usually followed by <code>ring</code>.</td></tr>
+</table>
+<pre class="lean"><code>example (a b : ℝ) : (a + b) ^ 2 = a ^ 2 + 2 * a * b + b ^ 2 := by ring
+example (x y : ℝ) (h₁ : x &lt; y) (h₂ : y &lt; 3) : x &lt; 3 := by linarith
+example (x : ℝ) : 0 ≤ x ^ 2 - 2 * x + 1 := by nlinarith [sq_nonneg (x - 1)]
+example (n : ℕ) (h : n % 2 = 1) : n ≠ 0 := by omega
+example : (2 : ℝ) ^ 10 = 1024 := by norm_num
+example : Nat.Prime 97 := by norm_num
+example (x : ℝ) : 0 &lt; x ^ 2 + 1 := by positivity
+example : 10 &lt; 2 ^ 5 := by decide</code></pre>
+<div class="box warn"><span class="tag">Pitfall / tip</span>If an automation tactic fails, look at the goal before you try another one. Common reasons: the goal is nonlinear (use <code>nlinarith</code> with hints), it is on ℕ instead of ℝ (use <code>omega</code> or casts), or a needed hypothesis is missing.</div>
+<h4 class="exh">Practice</h4>
+<div class="ex"><div class="q"><b>1.</b> <code>example (a b : ℝ) : (a - b) * (a + b) = a ^ 2 - b ^ 2</code></div><details class="sol"><summary>Solution</summary><pre class="lean"><code>example (a b : ℝ) : (a - b) * (a + b) = a ^ 2 - b ^ 2 := by ring</code></pre></details></div><div class="ex"><div class="q"><b>2.</b> <code>example (x : ℝ) (h : 3 * x + 2 ≤ 11) : x ≤ 3</code></div><details class="sol"><summary>Solution</summary><pre class="lean"><code>example (x : ℝ) (h : 3 * x + 2 ≤ 11) : x ≤ 3 := by linarith</code></pre></details></div><div class="ex"><div class="q"><b>3.</b> <code>example (n m : ℕ) (h : n &lt; m) : n + 1 ≤ m</code></div><details class="sol"><summary>Solution</summary><pre class="lean"><code>example (n m : ℕ) (h : n &lt; m) : n + 1 ≤ m := by omega</code></pre></details></div><div class="ex"><div class="q"><b>4.</b> <code>example (x y : ℝ) (hx : 0 &lt; x) (hy : 0 &lt; y) : 0 &lt; x * y + x</code></div><details class="sol"><summary>Solution</summary><pre class="lean"><code>example (x y : ℝ) (hx : 0 &lt; x) (hy : 0 &lt; y) : 0 &lt; x * y + x := by positivity</code></pre></details></div>
+<label class="done"><input type="checkbox" data-done="8"> Mark Day 8 complete</label>
+</div>
+</details>
+
+<details class="day" id="day-9" data-day="9">
+<summary><span class="dn">Day 9</span><span class="dt">Finding lemmas (the #1 productivity skill)</span><span class="tier t3" title="Core">★★★</span><span class="mins">60 min</span><span class="chk">✓</span></summary>
+<div class="dbody">
+<p class="goal"><b>Goal:</b> Stop guessing. Find the lemma you need in seconds.</p>
+
+<p>Mathlib has hundreds of thousands of lemmas. Experienced Lean users rarely remember names. They know how to <b>search</b> and how to <b>guess</b> names from the naming convention.</p>
+<div class="grid3">
+<div class="mini"><h4>In the editor</h4><code>exact?</code>: finds a lemma that closes the goal.<br><code>apply?</code>: finds lemmas whose conclusion matches the goal.<br><code>rw?</code>: finds lemmas to rewrite with.<br><code>simp?</code>: shows which lemmas simp used.</div>
+<div class="mini"><h4>On the web</h4><a href="https://loogle.lean-lang.org">Loogle</a>: search by pattern, e.g. <code>?a * ?b = ?b * ?a</code>, or by constants like <code>Nat.Prime, Dvd.dvd</code>.<br><a href="https://leansearch.net">LeanSearch</a>: search in natural language.</div>
+<div class="mini"><h4>Reading</h4><code>#check name</code>: shows the statement.<br>Hover: shows docs.<br>F12: jumps to the source.<br>The <a href="https://leanprover-community.github.io/mathlib4_docs/">Mathlib docs</a> have full-text search.</div>
+</div>
+<pre class="lean"><code>example (a b : ℕ) : a + b = b + a := by
+  exact?          -- Infoview: &quot;Try this: exact Nat.add_comm a b&quot;  (click to insert it)
+
+#check @add_le_add   -- a ≤ b → c ≤ d → a + c ≤ b + d   (@ shows implicit arguments)</code></pre>
+<h4>Decoding lemma names</h4>
+<p>A name describes the statement, reading from left to right. The conclusion comes first, and <code>_of_</code> introduces the hypotheses.</p>
+<table><tr><th>Name</th><th>Statement</th><th>Pattern</th></tr>
+<tr><td><code>mul_comm</code></td><td><code>a * b = b * a</code></td><td>operation_property</td></tr>
+<tr><td><code>two_mul</code></td><td><code>2 * a = a + a</code></td><td>describes the left-hand side</td></tr>
+<tr><td><code>add_pos</code></td><td><code>0 &lt; a → 0 &lt; b → 0 &lt; a + b</code></td><td>pos means <code>0 &lt;</code>, nonneg means <code>0 ≤</code></td></tr>
+<tr><td><code>le_of_lt</code></td><td><code>a &lt; b → a ≤ b</code></td><td>conclusion_of_hypothesis</td></tr>
+<tr><td><code>sub_nonneg</code></td><td><code>0 ≤ a - b ↔ b ≤ a</code></td><td>an iff, usable with rw</td></tr>
+<tr><td><code>Nat.succ_le_of_lt</code></td><td><code>n &lt; m → n + 1 ≤ m</code></td><td>namespace <code>Nat.</code> for ℕ-specific lemmas</td></tr>
+</table>
+
+<div class="box warn"><span class="tag">Pitfall / tip</span>Lemma names change over time as Mathlib evolves. If a name from a tutorial or an AI tool fails, do not fight it. Run <code>exact?</code> or search Loogle.</div>
+<h4 class="exh">Practice</h4>
+<div class="ex"><div class="q"><b>1.</b> Find the lemma for <code>example (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) : 0 ≤ a * b</code>. Guess the name first, then confirm with <code>exact?</code>.</div><details class="sol"><summary>Solution</summary><pre class="lean"><code>example (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) : 0 ≤ a * b := mul_nonneg ha hb</code></pre></details></div><div class="ex"><div class="q"><b>2.</b> <code>example (a b : ℕ) (h : a ∣ b) (hb : 0 &lt; b) : a ≤ b</code></div><details class="sol"><summary>Solution</summary><pre class="lean"><code>example (a b : ℕ) (h : a ∣ b) (hb : 0 &lt; b) : a ≤ b := Nat.le_of_dvd hb h</code></pre></details></div><div class="ex"><div class="q"><b>3.</b> <code>example (x : ℝ) : |x| = |-x|</code>. Hint: the lemma is stated the other way round.</div><details class="sol"><summary>Solution</summary><pre class="lean"><code>example (x : ℝ) : |x| = |-x| := (abs_neg x).symm      -- abs_neg : |-a| = |a|</code></pre></details></div>
+<label class="done"><input type="checkbox" data-done="9"> Mark Day 9 complete</label>
+</div>
+</details>
+
+<details class="day" id="day-10" data-day="10">
+<summary><span class="dn">Day 10</span><span class="dt">Induction</span><span class="tier t3" title="Core">★★★</span><span class="mins">60 min</span><span class="chk">✓</span></summary>
+<div class="dbody">
+<p class="goal"><b>Goal:</b> Prove statements about every natural number, and about recursive functions.</p>
+
+<figure><div class="flow">
+<div class="step"><b>Base case</b>prove <code>P 0</code></div><div class="arr">+</div>
+<div class="step"><b>Step</b>assume <code>ih : P n</code>, prove <code>P (n + 1)</code></div><div class="arr">⇒</div>
+<div class="step"><b>Conclusion</b><code>∀ n, P n</code>. Like dominoes: the first falls, and each one knocks over the next.</div>
+</div></figure>
+<pre class="lean"><code>def sumTo : ℕ → ℕ                -- 0 + 1 + ... + n
+  | 0 =&gt; 0
+  | n + 1 =&gt; sumTo n + (n + 1)
+
+theorem sumTo_formula (n : ℕ) : 2 * sumTo n = n * (n + 1) := by
+  induction n with
+  | zero =&gt; simp [sumTo]
+  | succ n ih =&gt;                   -- ih : 2 * sumTo n = n * (n + 1)
+    rw [sumTo, mul_add, ih]        -- unfold one step, then use ih
+    ring</code></pre>
+<p>Pattern: <b>unfold one step</b> of the definition, <b>rewrite with ih</b>, and <b>finish with algebra</b>. Most induction proofs look like this.</p>
+
+<div class="box warn"><span class="tag">Pitfall / tip</span>If the induction hypothesis is too weak because another variable is fixed, use <code>induction n generalizing m</code>.</div>
+<h4 class="exh">Practice</h4>
+<div class="ex"><div class="q"><b>1.</b> Prove <code>0 + n = n</code> by induction, without <code>simp</code> or <code>omega</code>.</div><details class="sol"><summary>Solution</summary><pre class="lean"><code>theorem my_zero_add (n : ℕ) : 0 + n = n := by
+  induction n with
+  | zero =&gt; rfl
+  | succ n ih =&gt; rw [← Nat.add_assoc, ih]</code></pre></details></div><div class="ex"><div class="q"><b>2.</b> Define <code>pow2 : ℕ → ℕ</code> (<code>pow2 0 = 1</code>, <code>pow2 (n+1) = 2 * pow2 n</code>) and prove <code>pow2 n ≥ 1</code>.</div><details class="sol"><summary>Solution</summary><pre class="lean"><code>def pow2 : ℕ → ℕ
+  | 0 =&gt; 1
+  | n + 1 =&gt; 2 * pow2 n
+
+theorem pow2_pos (n : ℕ) : pow2 n ≥ 1 := by
+  induction n with
+  | zero =&gt; simp [pow2]
+  | succ n ih =&gt;
+    simp only [pow2]
+    omega</code></pre></details></div>
+<label class="done"><input type="checkbox" data-done="10"> Mark Day 10 complete</label>
+</div>
+</details>
+
+<details class="day" id="day-11" data-day="11">
+<summary><span class="dn">Day 11</span><span class="dt">Structured proofs: have, calc, suffices</span><span class="tier t3" title="Core">★★★</span><span class="mins">55 min</span><span class="chk">✓</span></summary>
+<div class="dbody">
+<p class="goal"><b>Goal:</b> Write proofs that read like math and still work when Mathlib changes.</p>
+
+<div class="grid2">
+<div class="mini"><h4>Backward reasoning (<code>apply</code>, <code>suffices</code>)</h4>Work from the goal toward the hypotheses: "to prove B, it suffices to prove A".</div>
+<div class="mini"><h4>Forward reasoning (<code>have</code>)</h4>Work from the hypotheses toward the goal: "from these facts we get C, and then D…"</div>
+</div>
+<p>Good proofs mix both. <code>calc</code> writes a chain of equalities or inequalities exactly as you would on paper.</p>
+<pre class="lean"><code>example (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) : 0 ≤ a * b + a := by
+  have h1 : 0 ≤ a * b := mul_nonneg ha hb    -- forward: state an intermediate fact
+  linarith
+
+example (a b c : ℝ) (h₁ : a = 2 * b) (h₂ : b = c + 1) : a = 2 * c + 2 := by
+  calc a = 2 * b       := h₁
+    _ = 2 * (c + 1)    := by rw [h₂]
+    _ = 2 * c + 2      := by ring
+
+example (x : ℝ) (h : 2 * x + 1 = 7) : x = 3 := by
+  suffices h2 : 2 * x = 6 by linarith       -- backward: reduce the goal
+  linarith
+
+example (p q : Prop) (hp : p) (hq : q) : p ∧ q := by
+  constructor &lt;;&gt; assumption               -- t &lt;;&gt; s : run s on every goal t creates</code></pre>
+<p><code>refine ⟨?_, ?_⟩</code> is like <code>constructor</code> but works for any structure. Each <code>?_</code> becomes a new goal. <code>show T</code> restates the goal in a form that is definitionally equal. It is useful for readability and for unfolding.</p>
+
+
+<h4 class="exh">Practice</h4>
+<div class="ex"><div class="q"><b>1.</b> Prove with <code>calc</code>: <code>example (a b : ℝ) (h : a = b + 1) : a ^ 2 = b ^ 2 + 2 * b + 1</code></div><details class="sol"><summary>Solution</summary><pre class="lean"><code>example (a b : ℝ) (h : a = b + 1) : a ^ 2 = b ^ 2 + 2 * b + 1 := by
+  calc a ^ 2 = (b + 1) ^ 2   := by rw [h]
+    _ = b ^ 2 + 2 * b + 1    := by ring</code></pre></details></div><div class="ex"><div class="q"><b>2.</b> Prove with <code>have</code>: <code>example (x : ℝ) (hx : 0 &lt; x) : 0 &lt; x ^ 3 + x</code></div><details class="sol"><summary>Solution</summary><pre class="lean"><code>example (x : ℝ) (hx : 0 &lt; x) : 0 &lt; x ^ 3 + x := by
+  have h : 0 &lt; x ^ 3 := by positivity
+  linarith</code></pre></details></div><div class="ex"><div class="q"><b>3.</b> <code>example (p q r : Prop) (hp : p) (hq : q) (hr : r) : p ∧ q ∧ r</code> in one line</div><details class="sol"><summary>Solution</summary><pre class="lean"><code>example (p q r : Prop) (hp : p) (hq : q) (hr : r) : p ∧ q ∧ r := by
+  refine ⟨?_, ?_, ?_⟩ &lt;;&gt; assumption</code></pre></details></div>
+<label class="done"><input type="checkbox" data-done="11"> Mark Day 11 complete</label>
+</div>
+</details>
+
+<details class="day" id="day-12" data-day="12">
+<summary><span class="dn">Day 12</span><span class="dt">Inequalities</span><span class="tier t2" title="High value">★★</span><span class="mins">50 min</span><span class="chk">✓</span></summary>
+<div class="dbody">
+<p class="goal"><b>Goal:</b> Handle the inequalities that make up most real-analysis-style proofs.</p>
+
+<p>Tools: <code>linarith</code> for linear consequences, <code>nlinarith</code> with hint terms for products, <code>positivity</code> for sign goals, <code>gcongr</code> for "monotone in each argument" (if <code>a ≤ b</code> then <code>2a + 1 ≤ 2b + 1</code>), and <code>calc</code> chains that mix <code>&lt;</code> and <code>≤</code>.</p>
+<pre class="lean"><code>example (a b : ℝ) (h : a ≤ b) : 2 * a + 1 ≤ 2 * b + 1 := by gcongr
+
+example (a b c : ℝ) (hab : a ≤ b) (hc : 0 ≤ c) : a * c ≤ b * c := by
+  gcongr            -- side goal 0 ≤ c is found automatically
+  -- or: exact mul_le_mul_of_nonneg_right hab hc
+
+example (x y : ℝ) (hx : 0 ≤ x) (h : x ≤ y) : x ^ 2 ≤ y ^ 2 := by nlinarith
+
+example (a b : ℝ) (hab : a &lt; b) (hb : b ≤ 1) : a &lt; 2 := by
+  calc a &lt; b := hab
+    _ ≤ 1 := hb
+    _ &lt; 2 := by norm_num       -- the chain of &lt; and ≤ gives &lt;</code></pre>
+
+<h4 class="exh">Practice</h4>
+<div class="ex"><div class="q"><b>1.</b> <code>example (x : ℝ) (h : 1 &lt; x) : x &lt; x ^ 2</code></div><details class="sol"><summary>Solution</summary><pre class="lean"><code>example (x : ℝ) (h : 1 &lt; x) : x &lt; x ^ 2 := by nlinarith</code></pre></details></div><div class="ex"><div class="q"><b>2.</b> <code>example (a b : ℝ) : 2 * a * b ≤ a ^ 2 + b ^ 2</code>. Hint: think about <code>(a - b)^2</code>.</div><details class="sol"><summary>Solution</summary><pre class="lean"><code>example (a b : ℝ) : 2 * a * b ≤ a ^ 2 + b ^ 2 := by
+  nlinarith [sq_nonneg (a - b)]</code></pre></details></div>
+<label class="done"><input type="checkbox" data-done="12"> Mark Day 12 complete</label>
+</div>
+</details>
+
+<details class="day" id="day-13" data-day="13">
+<summary><span class="dn">Day 13</span><span class="dt">Case analysis</span><span class="tier t2" title="High value">★★</span><span class="mins">50 min</span><span class="chk">✓</span></summary>
+<div class="dbody">
+<p class="goal"><b>Goal:</b> Split a proof into cases: on an or, on a decidable condition, on an if, or on a small range.</p>
+<pre class="lean"><code>example (x : ℝ) : x ≤ |x| := by
+  rcases le_total 0 x with h | h      -- h : 0 ≤ x   or   h : x ≤ 0
+  · simp [abs_of_nonneg h]
+  · rw [abs_of_nonpos h]; linarith
+-- Mathlib already has this as <code>le_abs_self x</code>. exact? would have found it.
+
+example (p : Prop) : p ∨ ¬p := by
+  by_cases h : p                     -- case on any proposition
+  · left; exact h
+  · right; exact h
+
+def myAbs (x : ℤ) : ℤ := if x &lt; 0 then -x else x
+
+example (x : ℤ) : 0 ≤ myAbs x := by
+  unfold myAbs
+  split_ifs &lt;;&gt; omega                -- one goal per branch of the if
+
+example (n : ℕ) (h1 : 2 ≤ n) (h2 : n ≤ 4) : 4 ≤ n * n := by
+  interval_cases n &lt;;&gt; norm_num      -- tries n = 2, 3, 4</code></pre>
+
+<h4 class="exh">Practice</h4>
+<div class="ex"><div class="q"><b>1.</b> <code>example (a b : ℕ) : max a b = a ∨ max a b = b</code></div><details class="sol"><summary>Solution</summary><pre class="lean"><code>example (a b : ℕ) : max a b = a ∨ max a b = b := by
+  rcases le_total a b with h | h
+  · right; exact max_eq_right h
+  · left; exact max_eq_left h</code></pre></details></div><div class="ex"><div class="q"><b>2.</b> <code>example (n : ℕ) : n = 0 ∨ 0 &lt; n</code> using <code>by_cases</code></div><details class="sol"><summary>Solution</summary><pre class="lean"><code>example (n : ℕ) : n = 0 ∨ 0 &lt; n := by
+  by_cases h : n = 0
+  · left; exact h
+  · right; omega</code></pre></details></div>
+<label class="done"><input type="checkbox" data-done="13"> Mark Day 13 complete</label>
+</div>
+</details>
+
+<details class="day" id="day-14" data-day="14">
+<summary><span class="dn">Day 14</span><span class="dt">Proof by contradiction and week 2 review</span><span class="tier t2" title="High value">★★</span><span class="mins">60 min</span><span class="chk">✓</span></summary>
+<div class="dbody">
+<p class="goal"><b>Goal:</b> Use classical reasoning, and push negations through quantifiers.</p>
+
+<p><code>by_contra h</code> assumes the negation of the goal and asks you to prove <code>False</code>. <code>push Not</code> moves <code>¬</code> inward: <code>¬∀ x, P x</code> becomes <code>∃ x, ¬P x</code>, and <code>¬(a ≤ b)</code> becomes <code>b &lt; a</code>. <code>contrapose! h</code> swaps the goal and the hypothesis <code>h</code>, negating both. <code>by_contra! h</code> is <code>by_contra h</code> followed by <code>push Not at h</code>.</p>
+<div class="box key"><span class="tag">Name change</span>Recent Mathlib renamed <code>push_neg</code> to <code>push Not</code>. Most tutorials, MIL included, still write <code>push_neg</code>. It still works but prints a deprecation warning.</div>
+<pre class="lean"><code>example (f : ℕ → ℕ) (h : ¬ ∀ n, f n ≤ 5) : ∃ n, f n &gt; 5 := by
+  push Not at h       -- h : ∃ n, 5 &lt; f n
+  exact h
+
+example (x : ℝ) (h : ∀ ε &gt; 0, x ≤ ε) : x ≤ 0 := by
+  by_contra hx        -- hx : ¬x ≤ 0,  ⊢ False
+  push Not at hx      -- hx : 0 &lt; x
+  have := h (x / 2) (by linarith)
+  linarith
+
+example (x : ℝ) (h : 0 &lt; x ^ 2) : x ≠ 0 := by
+  contrapose! h       -- h : x = 0,  ⊢ x ^ 2 ≤ 0
+  simp [h]</code></pre>
+<div class="box deep"><span class="tag">Week 2 checkpoint: the 80% point</span>With weeks 1 and 2 you have about 20 tactics plus lemma search. That covers most of the proofs in Mathematics in Lean. Spend extra time here if you need it. Everything after this builds on these two weeks.</div>
+
+
+<h4 class="exh">Practice</h4>
+<div class="ex"><div class="q"><b>1.</b> <code>example (f : ℕ → ℕ) (h : ¬ ∃ n, f n = 0) : ∀ n, f n ≠ 0</code></div><details class="sol"><summary>Solution</summary><pre class="lean"><code>example (f : ℕ → ℕ) (h : ¬ ∃ n, f n = 0) : ∀ n, f n ≠ 0 := by
+  push Not at h
+  exact h</code></pre></details></div><div class="ex"><div class="q"><b>2.</b> <code>example (x : ℝ) (h : x ^ 2 &lt; 0) : False</code></div><details class="sol"><summary>Solution</summary><pre class="lean"><code>example (x : ℝ) (h : x ^ 2 &lt; 0) : False := by
+  linarith [sq_nonneg x]</code></pre></details></div><div class="ex"><div class="q"><b>3.</b> <code>example (a : ℝ) (h : ∀ ε &gt; 0, a &lt; ε) : a ≤ 0</code></div><details class="sol"><summary>Solution</summary><pre class="lean"><code>example (a : ℝ) (h : ∀ ε &gt; 0, a &lt; ε) : a ≤ 0 := by
+  by_contra! hx      -- hx : 0 &lt; a
+  have := h a hx      -- a &lt; a
+  linarith</code></pre></details></div>
+<label class="done"><input type="checkbox" data-done="14"> Mark Day 14 complete</label>
+</div>
+</details>
+<h2 id="week-3" style="--c:var(--teal)"><span class="num">Week 3</span>Define your own objects</h2><p class="lede">Inductive types, structures, classes, sets, coercions, the algebraic hierarchy, and recursion.</p>
+
+<details class="day" id="day-15" data-day="15">
+<summary><span class="dn">Day 15</span><span class="dt">Inductive types and pattern matching</span><span class="tier t2" title="High value">★★</span><span class="mins">55 min</span><span class="chk">✓</span></summary>
+<div class="dbody">
+<p class="goal"><b>Goal:</b> Define your own data types and functions on them, and prove facts about them.</p>
+<pre class="lean"><code>inductive Weekday where
+  | mon | tue | wed | thu | fri | sat | sun
+  deriving Repr, DecidableEq
+
+def Weekday.isWeekend : Weekday → Bool
+  | .sat | .sun =&gt; true
+  | _ =&gt; false
+
+#eval Weekday.sat.isWeekend     -- true
+
+inductive BTree (α : Type) where     -- <code>Tree</code> is already taken in Mathlib
+  | leaf : BTree α
+  | node : BTree α → α → BTree α → BTree α
+  deriving Repr
+
+def BTree.size {α : Type} : BTree α → ℕ
+  | .leaf =&gt; 0
+  | .node l _ r =&gt; l.size + 1 + r.size
+
+def BTree.mirror {α : Type} : BTree α → BTree α
+  | .leaf =&gt; .leaf
+  | .node l x r =&gt; .node r.mirror x l.mirror
+
+theorem BTree.size_mirror {α : Type} (t : BTree α) : t.mirror.size = t.size := by
+  induction t with                       -- structural induction: one case per constructor
+  | leaf =&gt; rfl
+  | node l x r ihl ihr =&gt;
+    simp only [BTree.mirror, BTree.size, ihl, ihr]
+    omega</code></pre>
+<p><code>ℕ</code>, <code>List</code>, <code>Bool</code>, <code>∧</code>, <code>∨</code>, and <code>∃</code> are all inductive types defined this way. Induction is just "one case per constructor". This is why the same tactics work for data and for logic.</p>
+
+
+<h4 class="exh">Practice</h4>
+<div class="ex"><div class="q"><b>1.</b> Define <code>Weekday.next</code> and prove that applying it 7 times returns the same day.</div><details class="sol"><summary>Solution</summary><pre class="lean"><code>def Weekday.next : Weekday → Weekday
+  | .mon =&gt; .tue
+  | .tue =&gt; .wed
+  | .wed =&gt; .thu
+  | .thu =&gt; .fri
+  | .fri =&gt; .sat
+  | .sat =&gt; .sun
+  | .sun =&gt; .mon
+
+theorem Weekday.next7 (d : Weekday) :
+    d.next.next.next.next.next.next.next = d := by
+  cases d &lt;;&gt; rfl</code></pre></details></div>
+<label class="done"><input type="checkbox" data-done="15"> Mark Day 15 complete</label>
+</div>
+</details>
+
+<details class="day" id="day-16" data-day="16">
+<summary><span class="dn">Day 16</span><span class="dt">Structures and type classes</span><span class="tier t2" title="High value">★★</span><span class="mins">50 min</span><span class="chk">✓</span></summary>
+<div class="dbody">
+<p class="goal"><b>Goal:</b> Bundle data with structures. Use type classes to get notation (+, *, ≤) and generic code.</p>
+<pre class="lean"><code>@[ext] structure Point where
+  x : ℤ
+  y : ℤ
+  deriving Repr
+
+instance : Add Point where
+  add p q := ⟨p.x + q.x, p.y + q.y⟩
+
+@[simp] theorem Point.add_x (p q : Point) : (p + q).x = p.x + q.x := rfl
+@[simp] theorem Point.add_y (p q : Point) : (p + q).y = p.y + q.y := rfl
+
+#eval ({ x := 1, y := 2 } : Point) + ⟨10, 20⟩    -- { x := 11, y := 22 }
+
+theorem Point.add_swap (p q : Point) : p + q = q + p := by
+  ext &lt;;&gt; simp [add_comm]                        -- ext: equal if all fields are equal
+
+-- A type class is an interface. Instances are found automatically.
+class Shape (α : Type) where
+  area : α → Float
+
+structure Square where
+  side : Float
+
+instance : Shape Square where
+  area s := s.side * s.side
+
+def totalArea {α : Type} [Shape α] (xs : List α) : Float :=
+  (xs.map Shape.area).foldl (· + ·) 0
+
+#eval totalArea [Square.mk 2, Square.mk 3]       -- 13.000000</code></pre>
+<div class="box key"><span class="tag">Why this matters for math</span><code>[Group G]</code>, <code>[Field K]</code>, and <code>[MetricSpace X]</code> are all type classes. Mathlib is a large hierarchy of them (Day 20). If you see "failed to synthesize instance", Lean could not find one.</div>
+
+
+<h4 class="exh">Practice</h4>
+<div class="ex"><div class="q"><b>1.</b> Add a <code>Neg Point</code> instance and evaluate <code>-(⟨1, 2⟩ : Point)</code>.</div><details class="sol"><summary>Solution</summary><pre class="lean"><code>instance : Neg Point where
+  neg p := ⟨-p.x, -p.y⟩
+
+#eval -(⟨1, 2⟩ : Point)     -- { x := -1, y := -2 }</code></pre></details></div>
+<label class="done"><input type="checkbox" data-done="16"> Mark Day 16 complete</label>
+</div>
+</details>
+
+<details class="day" id="day-17" data-day="17">
+<summary><span class="dn">Day 17</span><span class="dt">Proving properties of your own functions</span><span class="tier t2" title="High value">★★</span><span class="mins">55 min</span><span class="chk">✓</span></summary>
+<div class="dbody">
+<p class="goal"><b>Goal:</b> Prove properties of code you wrote. This is the verified-software use of Lean.</p>
+<pre class="lean"><code>def myReverse {α : Type} : List α → List α
+  | [] =&gt; []
+  | x :: xs =&gt; myReverse xs ++ [x]
+
+#eval myReverse [1, 2, 3]        -- [3, 2, 1]   test first, then prove
+
+theorem myReverse_length {α : Type} (xs : List α) :
+    (myReverse xs).length = xs.length := by
+  induction xs with
+  | nil =&gt; rfl
+  | cons x xs ih =&gt; simp [myReverse, ih]
+
+theorem myReverse_append {α : Type} (xs ys : List α) :
+    myReverse (xs ++ ys) = myReverse ys ++ myReverse xs := by
+  induction xs with
+  | nil =&gt; simp [myReverse]
+  | cons x xs ih =&gt; simp [myReverse, ih]        -- List.append_assoc is a simp lemma</code></pre>
+<p>Workflow: <b>#eval tests → state the theorem → induct on the argument the function recurses on → <code>simp [yourDef, ih]</code></b>. If simp gets stuck, use <code>simp only [...]</code> and look at what is left.</p>
+
+
+<h4 class="exh">Practice</h4>
+<div class="ex"><div class="q"><b>1.</b> Define <code>mySum : List ℕ → ℕ</code> and prove <code>mySum (xs ++ ys) = mySum xs + mySum ys</code>.</div><details class="sol"><summary>Solution</summary><pre class="lean"><code>def mySum : List ℕ → ℕ
+  | [] =&gt; 0
+  | x :: xs =&gt; x + mySum xs
+
+theorem mySum_append (xs ys : List ℕ) :
+    mySum (xs ++ ys) = mySum xs + mySum ys := by
+  induction xs with
+  | nil =&gt; simp [mySum]
+  | cons x xs ih =&gt;
+    simp only [List.cons_append, mySum, ih]
+    omega</code></pre></details></div>
+<label class="done"><input type="checkbox" data-done="17"> Mark Day 17 complete</label>
+</div>
+</details>
+
+<details class="day" id="day-18" data-day="18">
+<summary><span class="dn">Day 18</span><span class="dt">Sets and functions</span><span class="tier t2" title="High value">★★</span><span class="mins">50 min</span><span class="chk">✓</span></summary>
+<div class="dbody">
+<p class="goal"><b>Goal:</b> Work with sets, subsets, intersections, and injective or surjective maps in Mathlib.</p>
+
+<p>In Mathlib, <code>Set α</code> is <code>α → Prop</code>, so <code>x ∈ A ∩ B</code> is <i>by definition</i> <code>x ∈ A ∧ x ∈ B</code>. Set proofs therefore reduce to the logic from Day 6. <code>ext x</code> proves two sets are equal by showing they have the same elements.</p>
+<pre class="lean"><code>variable {α : Type*} (A B C : Set α)
+
+example : A ∩ B ⊆ A := by
+  rintro x ⟨hA, hB⟩      -- unpack x ∈ A ∩ B
+  exact hA
+
+example : A ⊆ A ∪ B := by
+  intro x hx
+  left; exact hx
+
+example : A ∩ B = B ∩ A := by
+  ext x
+  simp [and_comm]
+
+def f (n : ℕ) : ℕ := 2 * n + 1
+
+example : Function.Injective f := by
+  intro a b h            -- h : f a = f b
+  unfold f at h
+  omega
+
+example : Function.Surjective (fun x : ℝ =&gt; 2 * x + 1) := by
+  intro y
+  use (y - 1) / 2
+  show 2 * ((y - 1) / 2) + 1 = y
+  ring</code></pre>
+
+<h4 class="exh">Practice</h4>
+<div class="ex"><div class="q"><b>1.</b> <code>example : A ∩ (B ∪ C) ⊆ (A ∩ B) ∪ (A ∩ C)</code></div><details class="sol"><summary>Solution</summary><pre class="lean"><code>example : A ∩ (B ∪ C) ⊆ (A ∩ B) ∪ (A ∩ C) := by
+  rintro x ⟨hA, hB | hC⟩
+  · left; exact ⟨hA, hB⟩
+  · right; exact ⟨hA, hC⟩</code></pre></details></div><div class="ex"><div class="q"><b>2.</b> <code>example : Function.Injective (fun x : ℝ =&gt; 3 * x - 1)</code></div><details class="sol"><summary>Solution</summary><pre class="lean"><code>example : Function.Injective (fun x : ℝ =&gt; 3 * x - 1) := by
+  intro a b h
+  have h&#x27; : 3 * a - 1 = 3 * b - 1 := h
+  linarith</code></pre></details></div>
+<label class="done"><input type="checkbox" data-done="18"> Mark Day 18 complete</label>
+</div>
+</details>
+
+<details class="day" id="day-19" data-day="19">
+<summary><span class="dn">Day 19</span><span class="dt">Numbers, coercions, and their pitfalls</span><span class="tier t3" title="Core">★★★</span><span class="mins">55 min</span><span class="chk">✓</span></summary>
+<div class="dbody">
+<p class="goal"><b>Goal:</b> Avoid the ℕ / ℤ / ℝ traps that cause many beginner errors.</p>
+
+<figure><div class="flow">
+<div class="step"><b>ℕ</b><code>3 - 5 = 0</code><br><code>7 / 2 = 3</code></div><div class="arr">↪</div>
+<div class="step"><b>ℤ</b><code>3 - 5 = -2</code><br><code>7 / 2 = 3</code></div><div class="arr">↪</div>
+<div class="step"><b>ℚ</b><code>7 / 2 = 7/2</code></div><div class="arr">↪</div>
+<div class="step"><b>ℝ</b><code>x / 0 = 0</code></div><div class="arr">↪</div>
+<div class="step"><b>ℂ</b></div>
+</div><figcaption>Each arrow is a coercion <code>↑</code>. Lean inserts it automatically when types mix, and the Infoview shows it as <code>↑n</code>.</figcaption></figure>
+<pre class="lean"><code>#eval (3 - 5 : ℕ)     -- 0      truncated subtraction
+#eval (3 - 5 : ℤ)     -- -2
+#eval (7 / 2 : ℕ)     -- 3      floor division
+#eval (7 / 2 : ℚ)     -- 7 / 2
+#eval (1 / 0 : ℚ)     -- 0      division by zero is defined as 0
+
+example (n : ℕ) : 0 &lt; (n : ℝ) + 1 := by positivity
+example (a b : ℕ) (h : a ≤ b) : (a : ℝ) ≤ b := by exact_mod_cast h
+example (n : ℕ) : ((n + 1 : ℕ) : ℝ) ^ 2 = (n : ℝ) ^ 2 + 2 * n + 1 := by
+  push_cast          -- ↑(n + 1) becomes ↑n + 1
+  ring
+example (a b : ℕ) (h : a = b + 2) : (a : ℤ) - b = 2 := by omega</code></pre>
+<table><tr><th>Tactic</th><th>Job</th></tr>
+<tr><td><code>push_cast</code></td><td>push <code>↑</code> toward the leaves: <code>↑(a + b)</code> becomes <code>↑a + ↑b</code></td></tr>
+<tr><td><code>norm_cast</code></td><td>move casts out and simplify, so you can work in the smaller type</td></tr>
+<tr><td><code>exact_mod_cast h</code></td><td><code>h</code> is right except for casts, so use it anyway</td></tr>
+</table>
+<div class="box warn"><span class="tag">Rule of thumb</span>If a statement involves subtraction or division, state it over ℤ or ℝ unless you really mean ℕ. <code>n - 1 + 1 = n</code> is <b>false</b> on ℕ when n = 0.</div>
+
+
+<h4 class="exh">Practice</h4>
+<div class="ex"><div class="q"><b>1.</b> <code>example (n : ℕ) (h : (n : ℝ) &lt; 5) : n &lt; 5</code></div><details class="sol"><summary>Solution</summary><pre class="lean"><code>example (n : ℕ) (h : (n : ℝ) &lt; 5) : n &lt; 5 := by exact_mod_cast h</code></pre></details></div><div class="ex"><div class="q"><b>2.</b> Why does <code>example (n : ℕ) : n - 1 + 1 = n := by omega</code> fail? Fix the statement.</div><details class="sol"><summary>Solution</summary><pre class="lean"><code>-- n = 0 is a counterexample: 0 - 1 + 1 = 1. Add a hypothesis:
+example (n : ℕ) (h : 0 &lt; n) : n - 1 + 1 = n := by omega</code></pre></details></div>
+<label class="done"><input type="checkbox" data-done="19"> Mark Day 19 complete</label>
+</div>
+</details>
+
+<details class="day" id="day-20" data-day="20">
+<summary><span class="dn">Day 20</span><span class="dt">The algebraic hierarchy and generality</span><span class="tier t2" title="High value">★★</span><span class="mins">50 min</span><span class="chk">✓</span></summary>
+<div class="dbody">
+<p class="goal"><b>Goal:</b> Prove one theorem that holds for every group, ring, or field.</p>
+
+<svg viewBox="0 0 860 170" class="diag" role="img" aria-label="Mathlib algebraic hierarchy">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa1ae"/></marker></defs>
+<g font-size="14" text-anchor="middle">
+<rect x="20" y="20" width="120" height="40" rx="8" fill="#eaf1fd" stroke="#2d6cdf"/><text x="80" y="45">Monoid</text>
+<rect x="200" y="20" width="120" height="40" rx="8" fill="#eaf1fd" stroke="#2d6cdf"/><text x="260" y="45">Group</text>
+<rect x="380" y="20" width="140" height="40" rx="8" fill="#eaf1fd" stroke="#2d6cdf"/><text x="450" y="45">CommGroup</text>
+<rect x="20" y="105" width="120" height="40" rx="8" fill="#f2ecfc" stroke="#7a49d4"/><text x="80" y="130">Semiring</text>
+<rect x="200" y="105" width="120" height="40" rx="8" fill="#f2ecfc" stroke="#7a49d4"/><text x="260" y="130">Ring</text>
+<rect x="380" y="105" width="140" height="40" rx="8" fill="#f2ecfc" stroke="#7a49d4"/><text x="450" y="130">CommRing</text>
+<rect x="580" y="105" width="120" height="40" rx="8" fill="#f2ecfc" stroke="#7a49d4"/><text x="640" y="130">Field</text>
+<rect x="740" y="105" width="100" height="40" rx="8" fill="#e7f6ef" stroke="#1c9a68"/><text x="790" y="130">ℝ, ℚ, ℂ</text>
+</g>
+<g stroke="#9aa1ae" stroke-width="2" marker-end="url(#ah)">
+<line x1="140" y1="40" x2="198" y2="40"/><line x1="320" y1="40" x2="378" y2="40"/>
+<line x1="140" y1="125" x2="198" y2="125"/><line x1="320" y1="125" x2="378" y2="125"/><line x1="520" y1="125" x2="578" y2="125"/><line x1="700" y1="125" x2="738" y2="125"/>
+</g>
+<text x="580" y="30" font-size="13" fill="#5d6678">A → B: every B is also an A,</text>
+<text x="580" y="48" font-size="13" fill="#5d6678">with extra structure. A lemma about</text>
+<text x="580" y="66" font-size="13" fill="#5d6678">Group works for every CommGroup.</text>
+</svg>
+<p>Arguments in brackets tell Lean how to fill them:</p>
+<table><tr><th>Binder</th><th>Meaning</th></tr>
+<tr><td><code>(x : α)</code></td><td>explicit: you pass it</td></tr>
+<tr><td><code>{x : α}</code></td><td>implicit: inferred from the other arguments</td></tr>
+<tr><td><code>[Group G]</code></td><td>instance: found by type-class search</td></tr>
+<tr><td><code>@foo</code></td><td>makes every argument of <code>foo</code> explicit</td></tr>
+</table>
+<pre class="lean"><code>section
+variable {G : Type*} [Group G]       -- &quot;for any group G&quot;
+
+example (a b : G) : (a * b)⁻¹ = b⁻¹ * a⁻¹ := by rw [mul_inv_rev]
+example (a b c : G) (h : a * b = a * c) : b = c := mul_left_cancel h
+example (a : G) : a * 1 * a⁻¹ = 1 := by group
+end
+
+example {R : Type*} [CommRing R] (a b : R) : (a + b) * (a - b) = a ^ 2 - b ^ 2 := by ring
+example {K : Type*} [Field K] (x : K) (hx : x ≠ 0) : x / x = 1 := div_self hx</code></pre>
+
+<h4 class="exh">Practice</h4>
+<div class="ex"><div class="q"><b>1.</b> In a group, <code>example {G : Type*} [Group G] (a b : G) (h : a * b = 1) : b = a⁻¹</code></div><details class="sol"><summary>Solution</summary><pre class="lean"><code>example {G : Type*} [Group G] (a b : G) (h : a * b = 1) : b = a⁻¹ := by
+  calc b = a⁻¹ * (a * b) := by group
+    _ = a⁻¹ := by rw [h, mul_one]
+-- Or find the library lemma with exact?</code></pre></details></div>
+<label class="done"><input type="checkbox" data-done="20"> Mark Day 20 complete</label>
+</div>
+</details>
+
+<details class="day" id="day-21" data-day="21">
+<summary><span class="dn">Day 21</span><span class="dt">Recursion and termination</span><span class="tier t1" title="Nice to have">★</span><span class="mins">40 min</span><span class="chk">✓</span></summary>
+<div class="dbody">
+<p class="goal"><b>Goal:</b> Understand why Lean asks for termination proofs, and how to provide them.</p>
+
+<p>Logic would be inconsistent if a non-terminating function could "prove" anything. So Lean requires every <code>def</code> to terminate. Structural recursion (calling the function on a smaller piece) is accepted automatically. Otherwise, give a measure with <code>termination_by</code> and, if needed, a proof with <code>decreasing_by</code>. For programs where you don't need proofs, <code>partial def</code> skips the termination check.</p>
+<pre class="lean"><code>def fib : ℕ → ℕ                      -- structural recursion: accepted automatically
+  | 0 =&gt; 0
+  | 1 =&gt; 1
+  | n + 2 =&gt; fib n + fib (n + 1)
+
+#eval fib 20                          -- 6765
+
+def gcd&#x27; (a b : ℕ) : ℕ :=
+  if b = 0 then a
+  else gcd&#x27; b (a % b)
+termination_by b                      -- the measure: b gets smaller
+decreasing_by exact Nat.mod_lt _ (by omega)
+
+#eval gcd&#x27; 48 18                      -- 6
+
+partial def collatz (n : ℕ) (steps : ℕ := 0) : ℕ :=   -- termination unknown, so partial
+  if n ≤ 1 then steps
+  else if n % 2 = 0 then collatz (n / 2) (steps + 1)
+  else collatz (3 * n + 1) (steps + 1)
+
+#eval collatz 27                      -- 111</code></pre>
+
+<h4 class="exh">Practice</h4>
+<div class="ex"><div class="q"><b>1.</b> Why can you not prove theorems about <code>collatz</code> the way you can about <code>fib</code>?</div><details class="sol"><summary>Solution</summary>A <code>partial def</code> is opaque to the logic. Lean does not expose its defining equations, because unrestricted recursion could be used to prove <code>False</code>.</details></div>
+<label class="done"><input type="checkbox" data-done="21"> Mark Day 21 complete</label>
+</div>
+</details>
+<h2 id="week-4" style="--c:var(--green)"><span class="num">Week 4</span>Real-world use</h2><p class="lede">Number theory, analysis, debugging, projects, programs, AI assistants, and two capstones.</p>
+
+<details class="day" id="day-22" data-day="22">
+<summary><span class="dn">Day 22</span><span class="dt">Number theory and big operators</span><span class="tier t2" title="High value">★★</span><span class="mins">55 min</span><span class="chk">✓</span></summary>
+<div class="dbody">
+<p class="goal"><b>Goal:</b> Use divisibility, primes, and ∑ sums from Mathlib.</p>
+<pre class="lean"><code>open Finset
+
+theorem gauss_sum (n : ℕ) : 2 * ∑ i ∈ range (n + 1), i = n * (n + 1) := by
+  induction n with
+  | zero =&gt; simp
+  | succ n ih =&gt;
+    rw [sum_range_succ, mul_add, ih]   -- sum_range_succ peels off the last term
+    ring
+
+example : Nat.Prime 101 := by norm_num
+example : Nat.gcd 48 18 = 6 := by norm_num
+example (a b c : ℕ) (h₁ : a ∣ b) (h₂ : b ∣ c) : a ∣ c := dvd_trans h₁ h₂
+
+example (n : ℕ) : 2 ∣ n * (n + 1) := by
+  rcases Nat.even_or_odd n with ⟨k, rfl⟩ | ⟨k, rfl⟩   -- n = k + k  or  n = 2k + 1
+  · use k * (k + k + 1); ring
+  · use (2 * k + 1) * (k + 1); ring</code></pre>
+<p><code>a ∣ b</code> (typed <code>\|</code>) means "a divides b", that is, <code>∃ c, b = a * c</code>, so you prove it with <code>use c</code>. <code>∑ i ∈ s, f i</code> is a sum over a finite set, and <code>range n</code> is <code>{0, …, n-1}</code>. Induction on sums almost always goes through <code>sum_range_succ</code>.</p>
+
+
+<h4 class="exh">Practice</h4>
+<div class="ex"><div class="q"><b>1.</b> Prove <code>∑ i ∈ range n, (2 * i + 1) = n ^ 2</code> (the sum of the first n odd numbers).</div><details class="sol"><summary>Solution</summary><pre class="lean"><code>theorem sum_odds (n : ℕ) : ∑ i ∈ Finset.range n, (2 * i + 1) = n ^ 2 := by
+  induction n with
+  | zero =&gt; simp
+  | succ n ih =&gt;
+    rw [Finset.sum_range_succ, ih]
+    ring</code></pre></details></div><div class="ex"><div class="q"><b>2.</b> <code>example (a b : ℤ) (h : 3 ∣ a) : 3 ∣ a * b</code></div><details class="sol"><summary>Solution</summary><pre class="lean"><code>example (a b : ℤ) (h : 3 ∣ a) : 3 ∣ a * b := dvd_mul_of_dvd_left h b</code></pre></details></div>
+<label class="done"><input type="checkbox" data-done="22"> Mark Day 22 complete</label>
+</div>
+</details>
+
+<details class="day" id="day-23" data-day="23">
+<summary><span class="dn">Day 23</span><span class="dt">A taste of analysis: limits by hand</span><span class="tier t2" title="High value">★★</span><span class="mins">60 min</span><span class="chk">✓</span></summary>
+<div class="dbody">
+<p class="goal"><b>Goal:</b> Formalize an ε–N definition and prove the classic limit lemmas.</p>
+<pre class="lean"><code>def ConvergesTo (s : ℕ → ℝ) (a : ℝ) : Prop :=
+  ∀ ε &gt; 0, ∃ N, ∀ n ≥ N, |s n - a| &lt; ε
+
+theorem convergesTo_const (a : ℝ) : ConvergesTo (fun _ =&gt; a) a := by
+  intro ε hε
+  use 0
+  intro n _
+  simp [hε]
+
+theorem convergesTo_add {s t : ℕ → ℝ} {a b : ℝ}
+    (hs : ConvergesTo s a) (ht : ConvergesTo t b) :
+    ConvergesTo (fun n =&gt; s n + t n) (a + b) := by
+  intro ε hε
+  obtain ⟨N₁, hN₁⟩ := hs (ε / 2) (by linarith)     -- ε/2 trick
+  obtain ⟨N₂, hN₂⟩ := ht (ε / 2) (by linarith)
+  use max N₁ N₂
+  intro n hn
+  have h₁ := hN₁ n (le_of_max_le_left hn)
+  have h₂ := hN₂ n (le_of_max_le_right hn)
+  show |s n + t n - (a + b)| &lt; ε
+  rw [abs_lt] at h₁ h₂ ⊢                           -- |x| &lt; c  ↔  -c &lt; x ∧ x &lt; c
+  constructor &lt;;&gt; linarith [h₁.1, h₁.2, h₂.1, h₂.2]</code></pre>
+<p>This is how you translate a paper proof: <b>unfold the definition, introduce ε, choose N, then do the estimate</b>. Mathlib states limits more generally with filters, <code>Filter.Tendsto s atTop (𝓝 a)</code>. Lemmas such as <code>Metric.tendsto_atTop</code> convert between that and the ε–N form.</p>
+
+
+<h4 class="exh">Practice</h4>
+<div class="ex"><div class="q"><b>1.</b> Prove <code>ConvergesTo s a → ConvergesTo (fun n =&gt; 2 * s n) (2 * a)</code>.</div><details class="sol"><summary>Solution</summary><pre class="lean"><code>theorem convergesTo_two_mul {s : ℕ → ℝ} {a : ℝ} (hs : ConvergesTo s a) :
+    ConvergesTo (fun n =&gt; 2 * s n) (2 * a) := by
+  intro ε hε
+  obtain ⟨N, hN⟩ := hs (ε / 2) (by linarith)
+  use N
+  intro n hn
+  have h := hN n hn
+  show |2 * s n - 2 * a| &lt; ε
+  rw [abs_lt] at h ⊢
+  constructor &lt;;&gt; linarith [h.1, h.2]</code></pre></details></div>
+<label class="done"><input type="checkbox" data-done="23"> Mark Day 23 complete</label>
+</div>
+</details>
+
+<details class="day" id="day-24" data-day="24">
+<summary><span class="dn">Day 24</span><span class="dt">Debugging: reading errors and getting unstuck</span><span class="tier t3" title="Core">★★★</span><span class="mins">50 min</span><span class="chk">✓</span></summary>
+<div class="dbody">
+<p class="goal"><b>Goal:</b> Turn error messages into fixes quickly.</p>
+
+<table><tr><th>Message</th><th>Usual cause</th><th>Fix</th></tr>
+<tr><td>type mismatch</td><td>the term has a different type than expected, often ℕ vs ℝ</td><td><code>#check</code> both. Add <code>(x : ℝ)</code>, or use <code>exact_mod_cast</code>.</td></tr>
+<tr><td>unsolved goals</td><td>the proof ended with goals left</td><td>Read the Infoview at the end of the proof.</td></tr>
+<tr><td>no goals to be proved</td><td>an extra tactic after the goal was already closed (e.g. <code>rw</code> closed it with rfl)</td><td>Delete the last tactic.</td></tr>
+<tr><td>did not find instance of the pattern</td><td>the <code>rw</code> left-hand side does not appear literally</td><td>Check its form (<code>a+b</code> vs <code>b+a</code>), or use <code>simp</code>.</td></tr>
+<tr><td>failed to synthesize instance</td><td>a missing type class, e.g. <code>[Group G]</code></td><td>Add the instance argument, or check the type.</td></tr>
+<tr><td>unknown identifier / constant</td><td>a typo, a missing <code>open</code>, or a renamed or Lean 3 lemma name</td><td>Run <code>exact?</code>, or search Loogle.</td></tr>
+<tr><td>motive is not type correct</td><td><code>rw</code> inside a dependent type</td><td>Use <code>simp</code>, <code>subst</code>, or <code>conv</code>.</td></tr>
+<tr><td>linarith failed</td><td>a nonlinear term, or a missing fact</td><td>Add hint terms, or try <code>nlinarith</code>.</td></tr>
+<tr><td>(deterministic) timeout</td><td>a looping <code>simp</code>, or a huge <code>decide</code></td><td>Use <code>simp only [...]</code>, or split the goal.</td></tr>
+</table>
+<h4>Write a skeleton with sorry first</h4>
+<p>Write the proof's outline with <code>have … := by sorry</code> for each step. Make the outline compile, then fill in the steps one at a time. You always know which part is still missing.</p>
+<pre class="lean"><code>-- Step 1: skeleton (compiles, with warnings)
+theorem demo (x : ℝ) (hx : 0 &lt; x) : x / (x + 1) &lt; 1 := by
+  have h1 : 0 &lt; x + 1 := by sorry
+  rw [div_lt_one h1]
+  sorry
+
+-- Step 2: fill in each sorry
+theorem demo&#x27; (x : ℝ) (hx : 0 &lt; x) : x / (x + 1) &lt; 1 := by
+  have h1 : 0 &lt; x + 1 := by linarith
+  rw [div_lt_one h1]          -- ⊢ x &lt; x + 1
+  linarith</code></pre>
+<div class="box warn"><span class="tag">Pitfall / tip</span>When you are stuck for more than 10 minutes: (1) restate the goal with <code>show</code>, (2) prove a smaller special case with <code>have</code>, (3) run <code>exact?</code> on the subgoal, (4) ask on Zulip (Day 29).</div>
+<h4 class="exh">Practice</h4>
+<div class="ex"><div class="q"><b>1.</b> Why does <code>example (x : ℝ) : x / x = 1 := by field_simp</code> fail?</div><details class="sol"><summary>Solution</summary>Because x might be 0, and in Lean <code>0 / 0 = 0</code>. Add <code>(hx : x ≠ 0)</code> and the proof works (<code>div_self hx</code>).</details></div>
+<label class="done"><input type="checkbox" data-done="24"> Mark Day 24 complete</label>
+</div>
+</details>
+
+<details class="day" id="day-25" data-day="25">
+<summary><span class="dn">Day 25</span><span class="dt">Projects, files, namespaces</span><span class="tier t2" title="High value">★★</span><span class="mins">40 min</span><span class="chk">✓</span></summary>
+<div class="dbody">
+<p class="goal"><b>Goal:</b> Organize real work: modules, imports, namespaces, sections, and simp attributes.</p>
+<pre class="lean"><code>-- File: MyLean/Basic.lean
+import Mathlib
+
+namespace MyLean                       -- names become MyLean.double, MyLean.double_add
+
+def double (n : ℕ) : ℕ := 2 * n
+
+@[simp] theorem double_def (n : ℕ) : double n = 2 * n := rfl   -- teach simp to unfold it
+
+theorem double_add (a b : ℕ) : double (a + b) = double a + double b := by
+  simp [mul_add]
+
+end MyLean
+
+section                                -- <code>variable</code> lines stay inside the section
+variable {α : Type*} [LinearOrder α]
+theorem my_max_comm (a b : α) : max a b = max b a := max_comm a b
+end</code></pre><pre class="lean"><code>-- File: MyLean/Usage.lean
+import MyLean.Basic
+open MyLean
+
+example : double 3 = 6 := by simp</code></pre><pre class="sh"><code>lake build                 # compile the project
+lake exe cache get         # re-download the Mathlib cache after an update
+# Upgrade Mathlib: copy Mathlib&#x27;s lean-toolchain file into your project, then
+lake update                # then run lake exe cache get again</code></pre>
+
+<h4 class="exh">Practice</h4>
+<div class="ex"><div class="q"><b>1.</b> Split your Day 17 <code>myReverse</code> work into <code>MyLean/Lists.lean</code> and import it from another file.</div><details class="sol"><summary>Solution</summary>Create the file, add <code>import Mathlib</code> at the top, and in the other file write <code>import MyLean.Lists</code>. Module names follow the folder path.</details></div>
+<label class="done"><input type="checkbox" data-done="25"> Mark Day 25 complete</label>
+</div>
+</details>
+
+<details class="day" id="day-26" data-day="26">
+<summary><span class="dn">Day 26</span><span class="dt">Lean as a programming language</span><span class="tier t1" title="Nice to have">★</span><span class="mins">45 min</span><span class="chk">✓</span></summary>
+<div class="dbody">
+<p class="goal"><b>Goal:</b> Write and run real programs with IO, loops, and mutable variables in do-notation.</p>
+<pre class="lean"><code>def main : IO Unit := do
+  let stdin ← IO.getStdin
+  IO.println &quot;What&#x27;s your name?&quot;
+  let name ← stdin.getLine
+  IO.println s!&quot;Hello, {name.trimAscii}!&quot;  -- string interpolation
+
+def sumSquares (n : ℕ) : ℕ := Id.run do  -- imperative style, still pure
+  let mut acc := 0
+  for i in List.range (n + 1) do
+    acc := acc + i * i
+  return acc
+
+#eval sumSquares 10     -- 385</code></pre><pre class="sh"><code>lake new hello          # a plain (non-Mathlib) project
+cd hello
+lake build
+lake exe hello</code></pre>
+<p>You do not need this for theorem proving. It matters if you want verified algorithms, or tactics and tooling written in Lean (Lean itself is written in Lean). The full reference is <a href="https://lean-lang.org/functional_programming_in_lean/">Functional Programming in Lean</a>.</p>
+
+
+<h4 class="exh">Practice</h4>
+<div class="ex"><div class="q"><b>1.</b> Write FizzBuzz for 1..15.</div><details class="sol"><summary>Solution</summary><pre class="lean"><code>def fizzbuzz (n : ℕ) : String :=
+  if n % 15 = 0 then &quot;FizzBuzz&quot;
+  else if n % 3 = 0 then &quot;Fizz&quot;
+  else if n % 5 = 0 then &quot;Buzz&quot;
+  else toString n
+
+def main : IO Unit := do
+  for i in List.range&#x27; 1 15 do
+    IO.println (fizzbuzz i)</code></pre></details></div>
+<label class="done"><input type="checkbox" data-done="26"> Mark Day 26 complete</label>
+</div>
+</details>
+
+<details class="day" id="day-27" data-day="27">
+<summary><span class="dn">Day 27</span><span class="dt">Lean with AI assistants</span><span class="tier t2" title="High value">★★</span><span class="mins">45 min</span><span class="chk">✓</span></summary>
+<div class="dbody">
+<p class="goal"><b>Goal:</b> Use LLMs and search tools to work faster, without trusting them blindly.</p>
+
+<figure><div class="flow">
+<div class="step"><b>1. State it precisely</b>Write the exact Lean statement and imports yourself.</div><div class="arr">→</div>
+<div class="step"><b>2. AI drafts</b>Ask for a proof, or for a skeleton with <code>have</code> steps.</div><div class="arr">→</div>
+<div class="step"><b>3. Lean checks</b>Paste the errors back. Repeat.</div><div class="arr">→</div>
+<div class="step"><b>4. Verify</b>Check <code>#print axioms</code>. No <code>sorryAx</code> means it is done.</div>
+</div><figcaption>Lean is the judge, so a wrong AI proof cannot pass. Trust the kernel, not the AI's explanation.</figcaption></figure>
+<table><tr><th>Tool tier</th><th>Examples</th><th>Best for</th></tr>
+<tr><td>Built-in search</td><td><code>exact?</code>, <code>apply?</code>, <code>rw?</code>, <code>aesop</code>, <code>hint</code></td><td>closing small goals. Try these first.</td></tr>
+<tr><td>General LLMs and agents</td><td>chat assistants, or coding agents that can run <code>lake build</code> or read goal states through a Lean LSP/MCP server</td><td>skeletons, boilerplate, translating paper proofs, explaining errors</td></tr>
+<tr><td>Specialized provers</td><td>open models such as DeepSeek-Prover, Kimina-Prover, Goedel-Prover; LeanCopilot in the editor</td><td>competition-style lemmas, tactic suggestions</td></tr>
+</table>
+<pre class="lean"><code>theorem my_result (x : ℝ) : 0 ≤ x ^ 2 := sq_nonneg x
+
+#print axioms my_result
+-- Expect only standard axioms (propext, Classical.choice, Quot.sound).
+-- If sorryAx appears, the proof is NOT complete.</code></pre>
+<div class="box warn"><span class="tag">Known AI failure modes</span>(1) Lean 3 syntax: <code>begin … end</code>, <code>nat.succ</code>, <code>cases h with x hx</code>. (2) Lemma names that do not exist, or that were renamed. (3) Changing the statement so that it becomes easy to prove. Always check that the theorem statement is the one you wrote.</div>
+
+
+<h4 class="exh">Practice</h4>
+<div class="ex"><div class="q"><b>1.</b> Ask an AI tool to prove Day 22's <code>sum_odds</code>. Compile its answer, and count how many repair rounds it needs.</div><details class="sol"><summary>Solution</summary>Typical result: one or two rounds, usually fixing lemma names or <code>in</code> vs <code>∈</code> in sum notation. The lesson: AI output speeds up drafting, and Lean is what checks it.</details></div>
+<label class="done"><input type="checkbox" data-done="27"> Mark Day 27 complete</label>
+</div>
+</details>
+
+<details class="day" id="day-28" data-day="28">
+<summary><span class="dn">Day 28</span><span class="dt">Capstone 1: there are infinitely many primes</span><span class="tier t2" title="High value">★★</span><span class="mins">60 min</span><span class="chk">✓</span></summary>
+<div class="dbody">
+<p class="goal"><b>Goal:</b> Formalize a full textbook proof from start to finish.</p>
+
+<p><b>Paper proof (Euclid):</b> Given n, let p be the smallest prime factor of n! + 1. If p ≤ n, then p divides n!, so p divides (n! + 1) − n! = 1, which is impossible. Therefore p &gt; n. First write the outline with <code>have … := by sorry</code> for each step, then fill in the steps.</p>
+<pre class="lean"><code>theorem infinitely_many_primes (n : ℕ) : ∃ p, n ≤ p ∧ Nat.Prime p := by
+  have hm : n.factorial + 1 ≠ 1 := by
+    have := Nat.factorial_pos n
+    omega
+  set p := Nat.minFac (n.factorial + 1) with hp_def
+  have hp : p.Prime := Nat.minFac_prime hm
+  refine ⟨p, ?_, hp⟩
+  by_contra h
+  push Not at h                                         -- h : p &lt; n
+  have h1 : p ∣ n.factorial := Nat.dvd_factorial hp.pos h.le
+  have h2 : p ∣ n.factorial + 1 := Nat.minFac_dvd _
+  have h3 : p ∣ 1 := (Nat.dvd_add_right h1).mp h2
+  exact hp.not_dvd_one h3
+
+-- Mathlib&#x27;s version: #check Nat.exists_infinite_primes</code></pre>
+<div class="box warn"><span class="tag">Pitfall / tip</span>If a lemma name above has changed in your Mathlib version, replace it using <code>exact?</code> on that line. Getting through renames like this is part of normal Lean work.</div>
+<h4 class="exh">Practice</h4>
+<div class="ex"><div class="q"><b>1.</b> Find Mathlib's statement that √2 is irrational and read its proof with F12.</div><details class="sol"><summary>Solution</summary><pre class="lean"><code>#check irrational_sqrt_two      -- Irrational (√2)</code></pre></details></div>
+<label class="done"><input type="checkbox" data-done="28"> Mark Day 28 complete</label>
+</div>
+</details>
+
+<details class="day" id="day-29" data-day="29">
+<summary><span class="dn">Day 29</span><span class="dt">Reading Mathlib and the community</span><span class="tier t1" title="Nice to have">★</span><span class="mins">40 min</span><span class="chk">✓</span></summary>
+<div class="dbody">
+<p class="goal"><b>Goal:</b> Learn to find your way around the library and get help from other people.</p>
+
+<ul>
+<li><b>Layout:</b> <code>Mathlib/Algebra</code>, <code>Analysis</code>, <code>Topology</code>, <code>NumberTheory</code>, <code>Order</code>, <code>Data</code>, and so on. Use F12 on any name to open its source.</li>
+<li><b>Read a file in this order:</b> the docstring at the top, then the main definitions, then the <code>@[simp]</code> lemmas. Those are the intended API.</li>
+<li><b>Ask for help</b> on the <a href="https://leanprover.zulipchat.com">Lean Zulip</a>, in the "new members" channel. Post a <i>minimal working example</i>: imports plus the smallest statement that shows the problem.</li>
+<li><b>Contributing:</b> follow the Mathlib naming and style guides. Small lemmas and documentation fixes are good first PRs.</li>
+</ul>
+
+
+<h4 class="exh">Practice</h4>
+<div class="ex"><div class="q"><b>1.</b> Use F12 on <code>Finset.sum_range_succ</code> and <code>Nat.Prime</code>. Write down the file each one lives in.</div><details class="sol"><summary>Solution</summary>They are in the big-operators part of <code>Mathlib/Algebra/BigOperators/…</code> and in <code>Mathlib/Data/Nat/Prime/…</code>. Exact paths change over time, which is why F12 is the reliable way to find them.</details></div>
+<label class="done"><input type="checkbox" data-done="29"> Mark Day 29 complete</label>
+</div>
+</details>
+
+<details class="day" id="day-30" data-day="30">
+<summary><span class="dn">Day 30</span><span class="dt">Capstone 2 and what to learn next</span><span class="tier t2" title="High value">★★</span><span class="mins">90 min</span><span class="chk">✓</span></summary>
+<div class="dbody">
+<p class="goal"><b>Goal:</b> Show yourself that you can use Lean without step-by-step guidance.</p>
+
+<p>Pick <b>one</b> project:</p>
+<div class="grid3">
+<div class="mini"><h4>A. Verified sorting</h4>Insertion sort, then prove it preserves length, and later that its output is sorted (<code>List.Sorted</code>) and a permutation of the input (<code>List.Perm</code>).</div>
+<div class="mini"><h4>B. Your own field</h4>Formalize a lemma you know from your work, such as an invariant of an algorithm or a probability bound.</div>
+<div class="mini"><h4>C. Finish MIL chapters 2–5</h4>Work through the exercises in <i>Mathematics in Lean</i>. They are the standard next step.</div>
+</div>
+<pre class="lean"><code>def ins (x : ℕ) : List ℕ → List ℕ
+  | [] =&gt; [x]
+  | y :: ys =&gt; if x ≤ y then x :: y :: ys else y :: ins x ys
+
+def isort : List ℕ → List ℕ
+  | [] =&gt; []
+  | x :: xs =&gt; ins x (isort xs)
+
+#eval isort [5, 2, 9, 1, 5]     -- [1, 2, 5, 5, 9]
+
+theorem isort_length (xs : List ℕ) : (isort xs).length = xs.length := by
+  sorry   -- your turn. Hint: first prove (ins x l).length = l.length + 1</code></pre>
+
+<h4 class="exh">Practice</h4>
+<div class="ex"><div class="q"><b>1.</b> Solution for project A, part 1 (length).</div><details class="sol"><summary>Solution</summary><pre class="lean"><code>theorem ins_length (x : ℕ) (l : List ℕ) : (ins x l).length = l.length + 1 := by
+  induction l with
+  | nil =&gt; rfl
+  | cons y ys ih =&gt;
+    simp only [ins]
+    split_ifs &lt;;&gt; simp [ih]
+
+theorem isort_length (xs : List ℕ) : (isort xs).length = xs.length := by
+  induction xs with
+  | nil =&gt; rfl
+  | cons x xs ih =&gt; simp [isort, ins_length, ih]</code></pre></details></div>
+<label class="done"><input type="checkbox" data-done="30"> Mark Day 30 complete</label>
+</div>
+</details>
+
+<h2 id="cheat"><span class="num">5</span>One-page cheat sheet</h2>
+<p class="lede">If you keep only one section of this page, keep this one.</p>
+
+<div class="grid2">
+<div>
+<h4>Goal looks like… → try</h4>
+<table class="cs">
+<tr><td><code>∀ x, _</code> · <code>_ → _</code> · <code>¬_</code></td><td><code>intro</code></td></tr>
+<tr><td><code>_ ∧ _</code> · <code>_ ↔ _</code></td><td><code>constructor</code></td></tr>
+<tr><td><code>_ ∨ _</code></td><td><code>left</code> / <code>right</code></td></tr>
+<tr><td><code>∃ x, _</code></td><td><code>use</code></td></tr>
+<tr><td>an equality of algebra expressions</td><td><code>ring</code>, <code>simp</code>, <code>rw</code></td></tr>
+<tr><td>a linear (in)equality</td><td><code>linarith</code> (ℝ), <code>omega</code> (ℕ, ℤ)</td></tr>
+<tr><td>a nonlinear inequality</td><td><code>nlinarith [hints]</code>, <code>gcongr</code>, <code>positivity</code></td></tr>
+<tr><td>a fact about concrete numbers</td><td><code>norm_num</code>, <code>decide</code></td></tr>
+<tr><td>exactly a known lemma</td><td><code>exact?</code>, <code>apply?</code></td></tr>
+<tr><td>sets are equal</td><td><code>ext x</code></td></tr>
+<tr><td>no direct approach works</td><td><code>by_contra h</code>, <code>push Not</code></td></tr>
+</table>
+</div>
+<div>
+<h4>Hypothesis looks like… → try</h4>
+<table class="cs">
+<tr><td><code>h : _ ∧ _</code> · <code>h : ∃ x, _</code></td><td><code>obtain ⟨a, b⟩ := h</code></td></tr>
+<tr><td><code>h : _ ∨ _</code></td><td><code>rcases h with h | h</code></td></tr>
+<tr><td><code>h : a = b</code></td><td><code>rw [h]</code>, <code>subst h</code></td></tr>
+<tr><td><code>h : ∀ x, _</code></td><td><code>h a</code>, <code>specialize h a</code></td></tr>
+<tr><td><code>h : A → B</code> with goal <code>B</code></td><td><code>apply h</code></td></tr>
+<tr><td><code>h : ¬_</code> or a contradiction</td><td><code>contradiction</code>, <code>exact absurd …</code></td></tr>
+<tr><td><code>h</code> messy</td><td><code>simp at h</code>, <code>push Not at h</code>, <code>norm_num at h</code></td></tr>
+</table>
+<h4>Structure</h4>
+<table class="cs">
+<tr><td>intermediate fact</td><td><code>have h : P := by …</code></td></tr>
+<tr><td>chain of steps</td><td><code>calc a = b := … _ ≤ c := …</code></td></tr>
+<tr><td>focus / all goals</td><td><code>·</code> / <code>&lt;;&gt;</code></td></tr>
+<tr><td>postpone a step</td><td><code>sorry</code></td></tr>
+</table>
+</div>
+</div>
+<h4>Commands</h4>
+<p><code>#eval e</code> computes · <code>#check e</code> shows the type · <code>#print axioms t</code> audits a proof · <code>example : P := …</code> defines an anonymous theorem · <code>open X</code> makes names in X available unqualified · <code>set_option maxHeartbeats 400000 in</code> raises the time limit for one declaration</p>
+
+
+<h2 id="next"><span class="num">6</span>Resources and next steps</h2>
+<table>
+<tr><th>Resource</th><th>Use it for</th><th>When</th></tr>
+<tr><td><a href="https://live.lean-lang.org">Lean web editor</a></td><td>experimenting with no install</td><td>Day 1 onward</td></tr>
+<tr><td><a href="https://adam.math.hhu.de/#/g/leanprover-community/nng4">Natural Number Game</a></td><td>drilling the basic tactics as a game</td><td>Days 4–10, alongside the plan</td></tr>
+<tr><td><a href="https://leanprover-community.github.io/mathematics_in_lean/">Mathematics in Lean (MIL)</a></td><td>the standard math-with-Mathlib course; closest to this plan</td><td>Week 2 onward; finish it after Day 30</td></tr>
+<tr><td><a href="https://hrmacbeth.github.io/math2001/">Mechanics of Proof</a></td><td>a gentle introduction to proof writing with Lean</td><td>if proofs themselves are new to you</td></tr>
+<tr><td><a href="https://lean-lang.org/theorem_proving_in_lean4/">Theorem Proving in Lean 4</a></td><td>foundations: dependent types, inductive types, universes</td><td>after Day 30, for depth</td></tr>
+<tr><td><a href="https://lean-lang.org/functional_programming_in_lean/">Functional Programming in Lean</a></td><td>Lean as a programming language</td><td>if Day 26 interests you</td></tr>
+<tr><td><a href="https://leanprover-community.github.io/mathlib4_docs/">Mathlib docs</a>, <a href="https://loogle.lean-lang.org">Loogle</a>, <a href="https://leansearch.net">LeanSearch</a></td><td>finding lemmas</td><td>every day</td></tr>
+<tr><td><a href="https://leanprover.zulipchat.com">Lean Zulip</a></td><td>asking questions (in the "new members" channel)</td><td>when stuck for more than 30 minutes</td></tr>
+</table>
+<div class="box deep"><span class="tag">After Day 30</span>Pick a project you care about and formalize it one lemma at a time. Ten focused lemmas teach more than any additional tutorial.</div>
+
+</div>
+<script>
+(function(){
+  // ---- Lean syntax highlighter ----
+  const KW = new Set("theorem lemma example def abbrev instance class structure inductive where with match fun by at in let have show calc from do return if then else for mut import open namespace section end variable deriving termination_by decreasing_by partial private protected noncomputable set_option suffices this".split(" "));
+  const TAC = new Set("intro intros rintro exact apply refine rw rwa simp simp_all simpa dsimp unfold constructor obtain rcases cases induction use left right exfalso contradiction linarith nlinarith ring ring_nf norm_num omega positivity gcongr decide rfl push_neg push by_contra by_contra! by_cases contrapose! specialize ext funext field_simp norm_cast push_cast exact_mod_cast aesop exact? apply? rw? simp? split_ifs interval_cases group trivial assumption subst symm congr first repeat all_goals any_goals set generalizing hint".split(" "));
+  const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const RE = /(--[^\n]*|\/-[\s\S]*?-\/)|("(?:[^"\\]|\\.)*")|(#[a-z_]+)|([A-Za-z_][A-Za-z0-9_'!?.\u2080-\u2089]*)|(\b\d+\b)/g;
+  function hl(src){
+    let out = "", last = 0, m;
+    RE.lastIndex = 0;
+    while ((m = RE.exec(src))){
+      out += esc(src.slice(last, m.index));
+      const t = m[0];
+      let cls = null;
+      if (m[1]) cls = "c"; else if (m[2]) cls = "s"; else if (m[3]) cls = "cmd";
+      else if (m[4]) cls = t === "sorry" ? "sorry" : KW.has(t) ? "k" : TAC.has(t) ? "t" : null;
+      else if (m[5]) cls = "n";
+      out += cls ? `<span class="${cls}">${esc(t)}</span>` : esc(t);
+      last = m.index + t.length;
+    }
+    return out + esc(src.slice(last));
+  }
+  function hlSh(src){
+    return src.split("\n").map(l => {
+      const i = l.indexOf("#");
+      return i < 0 ? esc(l) : esc(l.slice(0,i)) + `<span class="c">${esc(l.slice(i))}</span>`;
+    }).join("\n");
+  }
+  document.querySelectorAll("pre").forEach(pre => {
+    const c = pre.querySelector("code"); if (!c) return;
+    const raw = c.textContent;
+    c.innerHTML = pre.classList.contains("sh") ? hlSh(raw) : hl(raw);
+    const b = document.createElement("button"); b.className = "copy"; b.textContent = "copy";
+    b.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(raw).then(() => { b.textContent = "copied"; setTimeout(() => b.textContent = "copy", 1200); }); };
+    pre.appendChild(b);
+  });
+
+  // ---- progress tracking ----
+  const KEY = "lean30-done-v1";
+  let done = new Set();
+  try { done = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch(e) {}
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify([...done])); } catch(e) {} }
+  function paint(){
+    document.querySelectorAll("details.day").forEach(d => d.classList.toggle("isdone", done.has(d.dataset.day)));
+    document.querySelectorAll("input[data-done]").forEach(i => i.checked = done.has(i.dataset.done));
+    document.querySelectorAll(".wk li").forEach(li => {
+      const a = li.querySelector("a"); const n = a.getAttribute("href").replace("#day-","");
+      li.classList.toggle("isdone", done.has(n));
+    });
+    document.getElementById("donecount").textContent = done.size + " / 30 days";
+    document.getElementById("donebar").style.width = (done.size / 30 * 100) + "%";
+  }
+  document.querySelectorAll("input[data-done]").forEach(i => i.addEventListener("change", () => {
+    i.checked ? done.add(i.dataset.done) : done.delete(i.dataset.done); save(); paint();
+  }));
+  document.getElementById("reset").onclick = () => { if (confirm("Clear all saved progress?")) { done.clear(); save(); paint(); } };
+  paint();
+
+  // ---- expand / collapse, open target day from links ----
+  const days = () => document.querySelectorAll("details.day");
+  document.getElementById("expand").onclick = () => days().forEach(d => d.open = true);
+  document.getElementById("collapse").onclick = () => days().forEach(d => d.open = false);
+  function openHash(){
+    const el = location.hash && document.querySelector(location.hash);
+    if (el && el.tagName === "DETAILS") { el.open = true; el.scrollIntoView(); }
+  }
+  window.addEventListener("hashchange", openHash); openHash();
+
+  // ---- scroll progress ----
+  const bar = document.getElementById("progress");
+  addEventListener("scroll", () => {
+    const h = document.documentElement; bar.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight) * 100) + "%";
+  });
+})();
+</script>
+</body>
+</html>
