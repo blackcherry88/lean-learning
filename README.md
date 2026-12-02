@@ -5,7 +5,7 @@ One Lean 4 + Mathlib project for all Lean work (course exercises, experiments, p
 - Put files under `LeanLearning/` (e.g. `LeanLearning/Day01-eval-check.lean`) and start each with `import Mathlib`.
 - Check one file: `lake env lean LeanLearning/Day01-eval-check.lean`
 - Build everything listed in `LeanLearning.lean`: `lake build`
-- Course: `LeanLearning/lean-4-in-30-days.html`
+- Course: `lean-4-in-30-days.html`
 
 ## Upgrade Mathlib
 
