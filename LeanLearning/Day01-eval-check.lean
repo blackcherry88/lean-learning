@@ -16,3 +16,4 @@ Evaluating expressions, checking types, and a first proof.
 #check Nat.add_comm
 
 example : 2 + 3 = 5 := by norm_num   -- your first proof
+example : (2 : ℝ) ^ 10 = 1024 := by norm_num
