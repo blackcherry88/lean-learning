@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proof Strategy Map: Days 04–07</title>
+<!--
+title: Proof Strategy Map (Lean 4, Days 04–07)
+type: mental-model study guide (self-contained HTML, no network)
+structure: L1 picture → L2 strategies → L3 build/use rules → L4 tactics → L5 terms → L6 apply → L7 drill
+note: Every Lean snippet type-checked against Lean v4.37.0-rc1 (2026-12-04).
+-->
+<style>
+:root{
+  --bg:#fbfaf6; --card:#ffffff; --ink:#1d2230; --dim:#5d6678; --line:#e7e2d6; --axis:#9aa1ae;
+  --blue:#2d6cdf; --purple:#7a49d4; --green:#1c9a68; --orange:#e2761b; --red:#d43f3f; --gold:#b8901a; --teal:#138a99;
+  --soft-blue:#eaf1fd; --soft-purple:#f2ecfc; --soft-green:#e7f6ef; --soft-orange:#fdf1e6; --soft-red:#fcebeb; --soft-gold:#faf4e1; --soft-teal:#e4f4f6;
+  --bwd:var(--blue); --fwd:var(--orange); --mid:var(--green); --term:var(--purple);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;font-size:16.5px}
+.wrap{max-width:1040px;margin:0 auto;padding:2.5rem 1.4rem 6rem}
+.hero h1{font-size:2.4rem;line-height:1.15;letter-spacing:-.02em}
+.hero h1 span{background:linear-gradient(120deg,var(--blue),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.sub{color:var(--dim);font-size:1.12rem;margin-top:.6rem}
+/* zoom ladder nav */
+.zoom{display:flex;gap:0;margin:1.6rem 0 .6rem;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.zoom a{flex:1;text-decoration:none;color:var(--ink);padding:.55rem .5rem;font-size:.8rem;text-align:center;border-right:1px solid var(--line);line-height:1.3}
+.zoom a:last-child{border-right:0}
+.zoom a b{display:block;font-size:.7rem;letter-spacing:.08em;color:var(--dim)}
+.zoom a:hover{background:var(--soft-blue)}
+.zoomnote{font-size:.85rem;color:var(--dim);text-align:center}
+@media (max-width:760px){.zoom{flex-wrap:wrap}.zoom a{flex:1 1 33%}}
+h2{font-size:1.6rem;margin:3.4rem 0 .3rem;letter-spacing:-.01em;scroll-margin-top:1rem}
+h2 .lv{display:inline-block;font-size:.75rem;font-weight:800;letter-spacing:.08em;color:#fff;background:var(--ink);border-radius:6px;padding:.1rem .45rem;margin-right:.6rem;vertical-align:middle}
+p.lede{color:var(--dim);margin-bottom:1rem}
+h3{font-size:1.18rem;margin:2rem 0 .5rem;scroll-margin-top:1rem}
+h4{font-size:1rem;margin:.9rem 0 .35rem}
+p{margin:.55rem 0} ul,ol{margin:.45rem 0 .7rem 1.4rem} li{margin:.18rem 0}
+code{font-family:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;font-size:.86em;background:#f1efe8;padding:.06rem .3rem;border-radius:4px}
+pre{position:relative;font-family:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;font-size:.82rem;line-height:1.55;background:#1f2330;color:#e6e8ee;padding:.8rem 1rem;border-radius:10px;overflow-x:auto;margin:.4rem 0}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+pre .c{color:#8b93a7;font-style:italic} pre .k{color:#c7a0ff} pre .t{color:#7fd3ff;font-weight:600} pre .s{color:#ffcf7a} pre .hole{color:#1f2330;background:#ffcf7a;border-radius:3px;padding:0 .15rem} pre .bad{color:#fff;background:#d43f3f;border-radius:3px;padding:0 .2rem}
+.copy{position:absolute;top:.35rem;right:.35rem;background:#343a4c;color:#cfd3dd;border:0;border-radius:6px;padding:.08rem .45rem;font-size:.7rem;cursor:pointer;opacity:.6}
+.copy:hover{opacity:1}
+.box{border-radius:12px;padding:.85rem 1.1rem;margin:1rem 0;border-left:5px solid}
+.box.key{background:var(--soft-blue);border-color:var(--blue)}
+.box.mem{background:var(--soft-green);border-color:var(--green)}
+.box.warn{background:var(--soft-orange);border-color:var(--orange)}
+.box.deep{background:var(--soft-purple);border-color:var(--purple)}
+.box .tag{display:block;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.2rem}
+.box.key .tag{color:var(--blue)} .box.mem .tag{color:var(--green)} .box.warn .tag{color:var(--orange)} .box.deep .tag{color:var(--purple)}
+table{border-collapse:collapse;width:100%;margin:.7rem 0;font-size:.9rem;background:var(--card);border:1px solid var(--line)}
+th,td{border-bottom:1px solid var(--line);padding:.45rem .65rem;text-align:left;vertical-align:top}
+th{background:#f4f1e9;font-weight:700}
+tr:last-child td{border-bottom:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem}
+@media (max-width:820px){.grid2,.grid3,.grid4{grid-template-columns:1fr}}
+.mini{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem;font-size:.9rem}
+.mini h4{margin-top:0}
+.s-b{border-top:5px solid var(--bwd)} .s-f{border-top:5px solid var(--fwd)} .s-m{border-top:5px solid var(--mid)} .s-t{border-top:5px solid var(--term)} .s-x{border-top:5px solid var(--axis)}
+.q{font-style:italic;color:var(--ink);background:#f6f4ee;border-radius:8px;padding:.3rem .6rem;margin:.4rem 0;display:block}
+.lbl{font-size:.72rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);display:block;margin-top:.55rem}
+.pill{display:inline-block;font-size:.7rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:.08rem .55rem;color:#fff;vertical-align:middle}
+.p-b{background:var(--bwd)} .p-f{background:var(--fwd)} .p-m{background:var(--mid)} .p-t{background:var(--term)} .p-c{background:var(--ink)} .p-x{background:var(--axis)}
+.goalbox{background:#fff;border:1px solid var(--line);border-left:5px solid var(--ink);border-radius:10px;padding:.6rem .9rem;font-family:"JetBrains Mono",Menlo,monospace;font-size:.86rem;margin:.5rem 0;white-space:pre;overflow-x:auto}
+.goalbox .turn{font-weight:700;color:var(--purple)}
+.cue{font-size:.9rem;background:var(--soft-gold);border:1px dashed var(--gold);border-radius:8px;padding:.4rem .8rem;margin:.5rem 0}
+.cue b{color:var(--gold)}
+svg.diag{width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;margin:.6rem 0}
+svg text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+/* scenario */
+.scen{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem;margin:1.2rem 0}
+.scen h3{margin-top:0}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin-top:.5rem}
+@media (max-width:820px){.cols{grid-template-columns:1fr}}
+.col{border-radius:10px;padding:.5rem .6rem;background:#faf9f5;border:1px solid var(--line)}
+.col.win{outline:3px solid var(--green);outline-offset:1px}
+.col .h{display:flex;justify-content:space-between;align-items:center;gap:.4rem;font-size:.85rem;font-weight:700}
+.col .why{color:var(--dim);font-size:.83rem;margin:.25rem 0 0}
+.verdict{margin-top:.7rem;font-size:.92rem;background:var(--soft-green);border-radius:8px;padding:.45rem .8rem}
+.verdict b{color:var(--green)}
+/* steps table */
+table.steps td:nth-child(3){font-family:"JetBrains Mono",Menlo,monospace;font-size:.84rem}
+table.steps td:nth-child(2){font-family:"JetBrains Mono",Menlo,monospace;font-size:.84rem;white-space:nowrap}
+.hl{background:#ffe9a8;border-radius:3px;padding:0 .15rem}
+/* drills */
+details.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.65rem .95rem;margin:.5rem 0}
+details.card summary{cursor:pointer;list-style:none;font-family:"JetBrains Mono",Menlo,monospace;font-size:.85rem;white-space:pre-wrap}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary::after{content:"reveal ▸";display:block;font-family:-apple-system,sans-serif;font-size:.74rem;color:var(--blue);margin-top:.3rem}
+details.card[open] summary::after{content:"hide ▾"}
+details.card .a{border-top:1px dashed var(--line);margin-top:.45rem;padding-top:.45rem;font-size:.9rem}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:.2rem .8rem}
+@media (max-width:820px){.cards{grid-template-columns:1fr}}
+.pocket{background:var(--ink);color:#e9ebf1;border-radius:16px;padding:1.2rem 1.4rem;margin-top:1rem}
+.pocket h3{color:#fff;margin:0 0 .6rem}
+.pocket code{background:#343a4c;color:#e9ebf1}
+.pocket .grid2>div{background:#272c3a;border-radius:10px;padding:.7rem .9rem;font-size:.9rem}
+.pocket b{color:#ffcf7a}
+footer{margin-top:4rem;color:var(--dim);font-size:.85rem;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1><span>Proof Strategy Map</span><br>Days 04–07</h1>
+  <p class="sub">Build the mental model first, then learn the tactics. Start with the big picture, then the strategies, then the rules, then the tactics, then what those tactics mean as terms.</p>
+</header>
+
+<nav class="zoom">
+  <a href="#L1"><b>L1</b>The picture</a>
+  <a href="#L2"><b>L2</b>Strategies</a>
+  <a href="#L3"><b>L3</b>Build / Use rules</a>
+  <a href="#L4"><b>L4</b>Tactics</a>
+  <a href="#L5"><b>L5</b>Terms</a>
+  <a href="#L6"><b>L6</b>Apply</a>
+  <a href="#L7"><b>L7</b>Drill</a>
+</nav>
+<p class="zoomnote">Each level adds detail to the one before it. If you get lost, go back up one level.</p>
+
+<!-- ============================================================ L1 -->
+<h2 id="L1"><span class="lv">L1</span>The picture: a proof is a bridge</h2>
+<p class="lede">Every proof state has two banks: what you <b>have</b> (hypotheses) and what you <b>owe</b> (the goal). A proof is a bridge between them.</p>
+
+<svg class="diag" viewBox="0 0 900 300" role="img" aria-label="Bridge between HAVE and OWE">
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2d6cdf"/></marker>
+    <marker id="af" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e2761b"/></marker>
+  </defs>
+  <!-- term arc -->
+  <path d="M150,120 Q450,-10 750,120" fill="none" stroke="#7a49d4" stroke-width="3" stroke-dasharray="7 6"/>
+  <text x="450" y="38" text-anchor="middle" font-size="15" font-weight="700" fill="#7a49d4">Term mode: write the whole bridge in one go</text>
+  <text x="450" y="58" text-anchor="middle" font-size="13" fill="#5d6678">fun ⟨hp, hq⟩ => ⟨hq, hp⟩</text>
+  <!-- banks -->
+  <rect x="20" y="110" width="200" height="150" rx="14" fill="#fdf1e6" stroke="#e2761b" stroke-width="2"/>
+  <text x="120" y="138" text-anchor="middle" font-size="16" font-weight="800" fill="#e2761b">HAVE</text>
+  <text x="120" y="158" text-anchor="middle" font-size="12" fill="#5d6678">hypotheses</text>
+  <text x="120" y="188" text-anchor="middle" font-size="14" font-family="Menlo,monospace" fill="#1d2230">h : P ∧ Q</text>
+  <text x="120" y="210" text-anchor="middle" font-size="14" font-family="Menlo,monospace" fill="#1d2230">f : P → R</text>
+  <rect x="680" y="110" width="200" height="150" rx="14" fill="#eaf1fd" stroke="#2d6cdf" stroke-width="2"/>
+  <text x="780" y="138" text-anchor="middle" font-size="16" font-weight="800" fill="#2d6cdf">OWE</text>
+  <text x="780" y="158" text-anchor="middle" font-size="12" fill="#5d6678">the goal</text>
+  <text x="780" y="195" text-anchor="middle" font-size="14" font-family="Menlo,monospace" fill="#1d2230">⊢ Q ∧ R</text>
+  <!-- forward arrow -->
+  <line x1="228" y1="170" x2="395" y2="170" stroke="#e2761b" stroke-width="4" marker-end="url(#af)"/>
+  <text x="310" y="160" text-anchor="middle" font-size="14" font-weight="700" fill="#e2761b">FORWARD ➡</text>
+  <text x="310" y="195" text-anchor="middle" font-size="12" fill="#5d6678">obtain · have · f p</text>
+  <!-- backward arrow -->
+  <line x1="672" y1="170" x2="505" y2="170" stroke="#2d6cdf" stroke-width="4" marker-end="url(#ab)"/>
+  <text x="590" y="160" text-anchor="middle" font-size="14" font-weight="700" fill="#2d6cdf">⬅ BACKWARD</text>
+  <text x="590" y="195" text-anchor="middle" font-size="12" fill="#5d6678">intro · constructor · apply</text>
+  <!-- meeting plank -->
+  <rect x="400" y="150" width="100" height="40" rx="8" fill="#e7f6ef" stroke="#1c9a68" stroke-width="2"/>
+  <text x="450" y="175" text-anchor="middle" font-size="14" font-weight="800" fill="#1c9a68">exact</text>
+  <text x="450" y="225" text-anchor="middle" font-size="13" fill="#1c9a68">they meet: something you</text>
+  <text x="450" y="243" text-anchor="middle" font-size="13" fill="#1c9a68">have IS what you owe</text>
+  <text x="450" y="285" text-anchor="middle" font-size="12" fill="#9aa1ae">You can build from either bank, or from both until the two halves meet.</text>
+</svg>
+
+<div class="box key"><span class="tag">The whole game</span>Keep changing one bank or the other until something you <b>have</b> is exactly what you <b>owe</b>. Then close the gap with <code>exact</code>.</div>
+
+<!-- ============================================================ L2 -->
+<h2 id="L2"><span class="lv">L2</span>Strategies: four ways to build the bridge</h2>
+<p class="lede">These are ways of <i>thinking</i>. Each one comes with a question you can ask yourself. Tactics come later.</p>
+
+<div class="grid2">
+  <div class="mini s-b">
+    <h4><span class="pill p-b">Backward</span> start from the goal</h4>
+    <span class="q">"What would make the goal true?"</span>
+    Break the goal into smaller goals until each one is something you already have.
+    <span class="lbl">Like</span>Following a recipe backward from the dish: "a cake needs batter and an oven; batter needs eggs and flour…"
+    <span class="lbl">Best when</span>the goal has structure (<code>→</code>, <code>∧</code>), or you have many hypotheses and need the goal to tell you which ones matter.
+  </div>
+  <div class="mini s-f">
+    <h4><span class="pill p-f">Forward</span> start from what you have</h4>
+    <span class="q">"What can I get from what I have?"</span>
+    Unpack and combine hypotheses into new facts until the goal itself appears.
+    <span class="lbl">Like</span>Opening the fridge: "I have eggs and flour, so I can make batter…"
+    <span class="lbl">Best when</span>hypotheses are packed (<code>∧</code>), the goal is a single letter, or you want every step named and readable.
+  </div>
+  <div class="mini s-m">
+    <h4><span class="pill p-m">Meet in the middle</span> the default rhythm</h4>
+    <span class="q">"Peel the goal, unpack what I have, connect."</span>
+    Work backward until the goal is simple and forward until the hypotheses are simple, then connect them with one <code>exact</code>.
+    <span class="lbl">Like</span>Building a bridge from both banks at once.
+    <span class="lbl">Best when</span>almost always. Most proofs from Days 04–07 follow this rhythm.
+  </div>
+  <div class="mini s-t">
+    <h4><span class="pill p-t">Direct (term)</span> write the finished proof</h4>
+    <span class="q">"Can I see the whole answer already?"</span>
+    A proof <i>is</i> a program: <code>→</code> is a function, <code>∧</code> is a pair. Write that program directly.
+    <span class="lbl">Like</span>Handing over the finished dish.
+    <span class="lbl">Best when</span>the proof fits on one readable line.
+  </div>
+</div>
+<p style="font-size:.88rem;color:var(--dim)">A fifth option is <b>delegating</b>: let automation such as <code>simp</code> find the bridge. It's useful for checking that something is true, but you don't learn the proof that way.</p>
+
+<h3>Which strategy? Look for these signals</h3>
+<table>
+  <tr><th>Signal in the proof state</th><th>Strategy</th><th>Why</th></tr>
+  <tr><td>Goal starts with <code>A →</code> or <code>¬A</code></td><td><span class="pill p-b">Backward</span> first</td><td>Peeling the arrow is a <b>safe move</b>: you never lose anything by doing it.</td></tr>
+  <tr><td>A hypothesis is <code>A ∧ B</code></td><td><span class="pill p-f">Forward</span> first</td><td>Unpacking is also a safe move.</td></tr>
+  <tr><td>Goal is <code>A ∧ B</code></td><td><span class="pill p-b">Backward</span></td><td>Split it into two smaller goals.</td></tr>
+  <tr><td>Goal is a single letter, and a chain of <code>→</code> leads to it</td><td>Either</td><td>Backward lets the goal choose which arrow to use. Forward lets the facts choose.</td></tr>
+  <tr><td>You can see the whole answer</td><td><span class="pill p-t">Direct</span></td><td>Skip the step-by-step and write the term.</td></tr>
+  <tr><td>Stuck going one direction</td><td>Switch</td><td>If backward is stuck (the goal is a single letter with no rule to apply), go forward. If forward keeps producing facts that don't help, go backward.</td></tr>
+</table>
+<div class="box mem"><span class="tag">Two rules to remember</span>
+<b>1. Safe moves first, choices later.</b> <code>intro</code> and <code>obtain</code> never lose information, so do them right away. The real thinking happens when you have to <i>choose</i> which hypothesis to use.<br>
+<b>2. Peel → Unpack → Connect.</b> Peel the goal's arrows, unpack the packed hypotheses, then connect them with one <code>exact</code>.</div>
+
+<!-- ============================================================ L3 -->
+<h2 id="L3"><span class="lv">L3</span>The rules that connect strategies to tactics</h2>
+<p class="lede">Every logical symbol is a <b>box</b> with a way <b>in</b> (build it) and a way <b>out</b> (use it). This is the key link between the two levels:</p>
+<div class="grid2">
+  <div class="mini s-b"><h4>Backward = build rules applied to the <u>goal</u></h4>If the goal is a box, open the way in. That gives you smaller goals.</div>
+  <div class="mini s-f"><h4>Forward = use rules applied to <u>hypotheses</u></h4>If a hypothesis is a box, take things out of it. That gives you new facts.</div>
+</div>
+
+<table>
+  <tr><th style="width:15%">Box</th><th style="width:42%">BUILD it: it's the goal <span class="pill p-b">backward</span></th><th>USE it: it's a hypothesis <span class="pill p-f">forward</span></th></tr>
+  <tr><td><code>A → B</code><br><span style="font-size:.8rem;color:var(--dim)">a function</span></td>
+      <td>tactic <code>intro a</code><br>term <code>fun a => _</code><br><span style="font-size:.82rem;color:var(--dim)">assume <code>a : A</code>, and you now owe <code>B</code></span></td>
+      <td>forward: <code>have b := h a</code><br>backward: <code>apply h</code> turns goal <code>B</code> into goal <code>A</code><br>term <code>h a</code></td></tr>
+  <tr><td><code>A ∧ B</code><br><span style="font-size:.8rem;color:var(--dim)">a pair</span></td>
+      <td>tactic <code>constructor</code><br>term <code>⟨_, _⟩</code><br><span style="font-size:.82rem;color:var(--dim)">you now owe <code>A</code> and <code>B</code> separately</span></td>
+      <td>tactic <code>obtain ⟨a, b⟩ := h</code><br>term <code>h.left</code>, <code>h.right</code></td></tr>
+  <tr><td><code>¬A</code><br><span style="font-size:.8rem;color:var(--dim)">= <code>A → False</code></span></td>
+      <td>same as for <code>→</code>: <code>intro a</code>, and you owe <code>False</code></td>
+      <td>same as for <code>→</code>: <code>h a : False</code></td></tr>
+  <tr><td>goal = hypothesis</td><td colspan="2"><span class="pill p-m">the halves meet</span> <code>exact h</code> or <code>assumption</code></td></tr>
+</table>
+
+<div class="box mem"><span class="tag">Mirror pairs</span>Each "in" has a matching "out" written with the same symbols:
+<ul>
+  <li><code>obtain ⟨a, b⟩ := h</code> takes a pair apart, and <code>exact ⟨a, b⟩</code> puts one together. The brackets are the same; only the direction differs.</li>
+  <li><code>intro a</code> creates a function argument, and <code>h a</code> supplies one.</li>
+</ul></div>
+<div class="box deep"><span class="tag">Why using <code>→</code> works in both directions</span>Given <code>h : A → B</code>, you can go forward from <code>a : A</code> and get <code>B</code> with <code>h a</code>. Or you can go backward from goal <code>B</code> with <code>apply h</code>, which leaves goal <code>A</code>. It's the same arrow approached from opposite banks. (<code>apply</code> is new here. It is the main backward tactic, and Day 08 will cover it properly.)</div>
+
+<!-- ============================================================ L4 -->
+<h2 id="L4"><span class="lv">L4</span>Tactics, grouped by strategy</h2>
+<p class="lede">Each tactic is one rule from L3, used from one bank. To remember a tactic, remember its strategy, what it does to the goal state, and the term it secretly writes (L5).</p>
+
+<div class="grid3">
+  <div class="mini s-b"><h4><span class="pill p-b">Backward</span> change the goal</h4>
+    <p><code>intro a</code><br><span style="font-size:.84rem;color:var(--dim)"><code>⊢ A → B</code> becomes <code>a : A ⊢ B</code>. Use <code>intro a b</code> for two arrows and <code>intro ⟨a, b⟩</code> for a pair input.</span></p>
+    <p><code>constructor</code><br><span style="font-size:.84rem;color:var(--dim)"><code>⊢ A ∧ B</code> becomes <code>⊢ A</code> and <code>⊢ B</code> (two goals). It takes no arguments.</span></p>
+    <p><code>apply h</code> <span class="pill p-x">new</span><br><span style="font-size:.84rem;color:var(--dim)">With <code>h : A → B</code>, <code>⊢ B</code> becomes <code>⊢ A</code>.</span></p>
+  </div>
+  <div class="mini s-f"><h4><span class="pill p-f">Forward</span> change the hypotheses</h4>
+    <p><code>obtain ⟨a, b⟩ := h</code><br><span style="font-size:.84rem;color:var(--dim)"><code>h : A ∧ B</code> becomes <code>a : A, b : B</code>. One pattern handles any nesting, and <code>_</code> drops parts you don't need.</span></p>
+    <p><code>cases h with | intro a b => …</code><br><span style="font-size:.84rem;color:var(--dim)">The same as <code>obtain</code>, but you need one block per layer.</span></p>
+    <p><code>have x : X := e</code><br><span style="font-size:.84rem;color:var(--dim)">Adds a new named fact. Use it to record a step along the way.</span></p>
+  </div>
+  <div class="mini s-m"><h4><span class="pill p-m">Close</span> where the halves meet</h4>
+    <p><code>exact e</code><br><span style="font-size:.84rem;color:var(--dim)">Hand in a finished term. It must fit the goal exactly, with no gaps left.</span></p>
+    <p><code>assumption</code><br><span style="font-size:.84rem;color:var(--dim)"><code>exact</code> without naming the hypothesis: Lean searches for one that matches.</span></p>
+  </div>
+</div>
+<div class="grid2" style="margin-top:.8rem">
+  <div class="mini s-x"><h4>Organize several goals</h4>
+    <code>·</code> gives each goal its own block (use it when the proofs differ).<br>
+    <code>t &lt;;&gt; s</code> runs <code>s</code> on every goal <code>t</code> creates (use it when the proofs are the same).<br>
+    <code>refine ⟨a, ?_⟩</code> builds part of the term and leaves each <code>?_</code> as a goal (see L5).</div>
+  <div class="mini s-x"><h4>Delegate</h4>
+    <code>simp [h]</code> rewrites and simplifies until the goal closes. Use it to check your work, not in place of understanding the proof.</div>
+</div>
+
+<!-- ============================================================ L5 -->
+<h2 id="L5"><span class="lv">L5</span>What tactics mean as terms</h2>
+<p class="lede">A tactic proof is a <b>script that writes a term</b>. The term starts as a hole <code>?_</code>, and each tactic fills in a little of it, sometimes leaving new holes.</p>
+
+<h4>Watch the term being built: <code>P ∧ Q → Q ∧ P</code></h4>
+<table class="steps">
+  <tr><th>#</th><th>Tactic</th><th>Proof term so far</th><th>Goals left</th></tr>
+  <tr><td>0</td><td>(start)</td><td><span class="hl">?_</span></td><td><code>⊢ P ∧ Q → Q ∧ P</code></td></tr>
+  <tr><td>1</td><td>intro ⟨hp, hq⟩</td><td>fun ⟨hp, hq⟩ => <span class="hl">?_</span></td><td><code>⊢ Q ∧ P</code></td></tr>
+  <tr><td>2</td><td>constructor</td><td>fun ⟨hp, hq⟩ => ⟨<span class="hl">?_</span>, <span class="hl">?_</span>⟩</td><td><code>⊢ Q</code>, <code>⊢ P</code></td></tr>
+  <tr><td>3</td><td>· exact hq</td><td>fun ⟨hp, hq⟩ => ⟨hq, <span class="hl">?_</span>⟩</td><td><code>⊢ P</code></td></tr>
+  <tr><td>4</td><td>· exact hp</td><td>fun ⟨hp, hq⟩ => ⟨hq, hp⟩</td><td>none ✓</td></tr>
+</table>
+<p>Each goal you see in the editor is a hole in this term. <b>Backward</b> tactics replace a hole with more structure (a <code>fun</code> or a pair) that contains new holes. <code>exact</code> fills a hole completely.</p>
+
+<div class="box key"><span class="tag">See it yourself</span>Wrap a tactic block in <code>show_term</code> and Lean prints the term it built:
+<pre class="lean">example (P Q : Prop) : P ∧ Q → Q ∧ P := by
+  show_term
+    intro ⟨hp, hq⟩
+    constructor
+    · exact hq
+    · exact hp
+-- Lean prints:  match h with | ⟨hp, hq⟩ => ⟨hq, hp⟩</pre>
+<code>fun ⟨hp, hq⟩ => …</code> is shorthand for exactly that <code>match</code>.</div>
+
+<h4>Mixing both modes: write the outline, fill in the holes later</h4>
+<pre class="lean">example (P Q : Prop) : P ∧ Q → Q ∧ P := by
+  refine fun ⟨hp, hq⟩ => ⟨?_, ?_⟩   -- term outline with two holes
+  · exact hq
+  · exact hp</pre>
+<p>Tactic mode and term mode are the same proof viewed in more or less detail, and <code>refine</code> lets you switch between them partway through.</p>
+
+<h4>Tactic ↔ term twins</h4>
+<table>
+  <tr><th>Tactic</th><th>Writes this term</th></tr>
+  <tr><td><code>intro a</code></td><td><code>fun a => ?_</code> (Day 05 wrote <code>λ a ↦ …</code>, which is the same)</td></tr>
+  <tr><td><code>intro ⟨a, b⟩</code></td><td><code>fun ⟨a, b⟩ => ?_</code></td></tr>
+  <tr><td><code>constructor</code></td><td><code>⟨?_, ?_⟩</code> (that is, <code>And.intro ?_ ?_</code>)</td></tr>
+  <tr><td><code>apply h</code></td><td><code>h ?_</code></td></tr>
+  <tr><td><code>obtain ⟨a, b⟩ := h</code></td><td><code>match h with | ⟨a, b⟩ => ?_</code> (or use <code>h.left</code> and <code>h.right</code> where needed)</td></tr>
+  <tr><td><code>have x := e</code></td><td>Names <code>e</code> so you can use it later. In term mode you just write <code>e</code> inline.</td></tr>
+  <tr><td><code>exact e</code></td><td><code>e</code>, with no holes left</td></tr>
+</table>
+
+<div class="box deep"><span class="tag">One term, read both ways</span>
+The term <code>h5 (h3 (h1 p))</code> contains both strategies:
+<ul>
+  <li><b>Outside-in</b> is <span class="pill p-b">backward</span>: "I owe U; h5 makes U from T; h3 makes T from Q…"</li>
+  <li><b>Inside-out</b> is <span class="pill p-f">forward</span>: "I have p; h1 turns it into Q; h3 turns that into T…"</li>
+</ul>
+Writing a term directly just means doing the backward or forward thinking in your head.</div>
+
+<!-- ============================================================ L6 -->
+<h2 id="L6"><span class="lv">L6</span>Apply: one problem, solved with each strategy</h2>
+<p class="lede">Each scenario is solved backward, forward, and as a term. The green outline marks the best fit, and the verdict explains <b>why</b>, because the reason is what carries over to new problems. Copy buttons include the full <code>example</code> header.</p>
+
+<!-- S1 chain -->
+<div class="scen" data-stmt="example (P Q S T U : Prop) (p : P) (h1 : P → Q) (h3 : Q → T) (h4 : S → T) (h5 : T → U) : U">
+<h3>S1. Follow a chain of implications <small style="color:var(--dim)">· Day 05</small></h3>
+<div class="goalbox">p : P    h1 : P → Q    h3 : Q → T    h4 : S → T    h5 : T → U
+<span class="turn">⊢ U</span></div>
+<div class="cue"><b>Cue:</b> the goal is a single letter, and arrows lead to it. Find the path.</div>
+<div class="cols">
+  <div class="col win"><div class="h"><span class="pill p-b">Backward</span></div>
+<pre class="lean" data-mode="by">apply h5   -- ⊢ T  (choice: h3 or h4?)
+apply h3   -- ⊢ Q
+apply h1   -- ⊢ P
+exact p</pre>
+<p class="why">At <code>⊢ T</code> you have a choice. <code>apply h4</code> leaves <code>⊢ S</code>, which you have nothing for, so it's a dead end.</p></div>
+  <div class="col"><div class="h"><span class="pill p-f">Forward</span></div>
+<pre class="lean" data-mode="by">have q : Q := h1 p
+have t : T := h3 q
+exact h5 t</pre>
+<p class="why">Starting from <code>p</code>, only <code>h1</code> fits, so forward has no choices here.</p></div>
+  <div class="col"><div class="h"><span class="pill p-t">Term</span></div>
+<pre class="lean" data-mode="term">h5 (h3 (h1 p))</pre>
+<p class="why">Write it outside-in (backward thinking) or read it inside-out (forward thinking).</p></div>
+</div>
+<div class="verdict"><b>Verdict:</b> both directions work. Backward is the better habit, because the goal tells you which arrow to try (<code>h5</code> first). Forward, with many facts, can wander. A two-link chain <code>C → S</code> is just <code>h2 ∘ h1</code>.</div>
+</div>
+
+<!-- S2 swap -->
+<div class="scen" data-stmt="example (P Q : Prop) : P ∧ Q → Q ∧ P">
+<h3>S2. Swap a conjunction <small style="color:var(--dim)">· Days 05, 07</small></h3>
+<div class="goalbox"><span class="turn">⊢ P ∧ Q → Q ∧ P</span></div>
+<div class="cue"><b>Cue:</b> a pair goes in and a rearranged pair comes out.</div>
+<div class="cols">
+  <div class="col"><div class="h"><span class="pill p-b">Backward only</span></div>
+<pre class="lean" data-mode="by">intro h
+constructor
+· exact h.right
+· exact h.left</pre>
+<p class="why">You never unpack <code>h</code>, so you reach into it with <code>.right</code> and <code>.left</code>.</p></div>
+  <div class="col win"><div class="h"><span class="pill p-m">Meet in middle</span></div>
+<pre class="lean" data-mode="by">intro ⟨hp, hq⟩   -- peel + unpack
+exact ⟨hq, hp⟩   -- connect</pre>
+<p class="why">Peel, unpack, and connect in two lines. The unpacking and repacking mirror each other.</p></div>
+  <div class="col"><div class="h"><span class="pill p-t">Term</span></div>
+<pre class="lean" data-mode="term">fun ⟨hp, hq⟩ => ⟨hq, hp⟩</pre>
+<p class="why">The library already has this as <code>And.symm</code>.</p></div>
+</div>
+<div class="verdict"><b>Verdict:</b> meeting in the middle is the default. Unpack once at the start, not inside each goal. Day 07's first attempt ran <code>cases h</code> twice.</div>
+</div>
+
+<!-- S3 nested -->
+<div class="scen" data-stmt="example (A C I O P S U : Prop) (h : ((P ∧ S) ∧ A) ∧ ¬I ∧ (C ∧ ¬O) ∧ ¬U) : A ∧ C ∧ P ∧ S">
+<h3>S3. Pull facts out of a nested conjunction <small style="color:var(--dim)">· Days 04, 06</small></h3>
+<div class="goalbox">h : ((P ∧ S) ∧ A) ∧ ¬I ∧ (C ∧ ¬O) ∧ ¬U
+<span class="turn">⊢ A ∧ C ∧ P ∧ S</span></div>
+<div class="cue"><b>Cue:</b> one large packed hypothesis. Unpack it before doing anything else.</div>
+<div class="cols">
+  <div class="col"><div class="h"><span class="pill p-b">Backward</span></div>
+<pre class="lean" data-mode="by">constructor
+· exact h.1.2
+constructor
+· exact h.2.2.1.1
+exact h.1.1</pre>
+<p class="why">This works, but you have to work out paths like <code>.2.2.1.1</code> by hand, which is easy to get wrong.</p></div>
+  <div class="col win"><div class="h"><span class="pill p-f">Forward</span></div>
+<pre class="lean" data-mode="by">obtain ⟨⟨⟨hP, hS⟩, hA⟩, _, ⟨hC, _⟩, _⟩ := h
+exact ⟨hA, hC, hP, hS⟩</pre>
+<p class="why">The pattern copies the bracket shape of <code>h</code>, and <code>_</code> drops the parts you don't need.</p></div>
+  <div class="col"><div class="h"><span class="pill p-x">Step-by-step forward</span></div>
+<pre class="lean">cases h with
+| intro h1 h2 =>
+  cases h1 with
+  | intro hPS hA => …
+-- one block per ∧ (Day 06)</pre>
+<p class="why">This is the tedious version that <code>obtain</code> replaces.</p></div>
+</div>
+<div class="verdict"><b>Verdict:</b> when a hypothesis is packed, go forward with one <code>obtain</code>. <code>⟨a, b, c⟩</code> is shorthand for <code>⟨a, ⟨b, c⟩⟩</code>, so right-nested <code>∧</code> can be written flat.</div>
+</div>
+
+<!-- S4 distribute -->
+<div class="scen" data-stmt="example (C D S : Prop) (h : (S → C) ∧ (S → D)) : S → C ∧ D">
+<h3>S4. Share one input between two implications <small style="color:var(--dim)">· Day 05</small></h3>
+<div class="goalbox">h : (S → C) ∧ (S → D)
+<span class="turn">⊢ S → C ∧ D</span></div>
+<div class="cue"><b>Cue:</b> two functions take the same input. Get that input once and pass it to both.</div>
+<div class="cols">
+  <div class="col"><div class="h"><span class="pill p-b">Backward</span></div>
+<pre class="lean" data-mode="by">intro s
+constructor
+· apply h.left
+  exact s
+· apply h.right
+  exact s</pre></div>
+  <div class="col"><div class="h"><span class="pill p-f">Forward</span></div>
+<pre class="lean" data-mode="by">intro s
+obtain ⟨hc, hd⟩ := h
+have c : C := hc s
+have d : D := hd s
+exact ⟨c, d⟩</pre></div>
+  <div class="col win"><div class="h"><span class="pill p-m">Meet</span> / <span class="pill p-t">Term</span></div>
+<pre class="lean" data-mode="by">intro s
+exact ⟨h.left s, h.right s⟩</pre>
+<pre class="lean" data-mode="term">fun s => ⟨h.1 s, h.2 s⟩</pre></div>
+</div>
+<div class="verdict"><b>Verdict:</b> peel <code>s</code>, then connect in one line. If you only need each part of a pair once, <code>.left</code>/<code>.right</code> is quicker than <code>obtain</code>.</div>
+</div>
+
+<!-- S5 ignore -->
+<div class="scen" data-stmt="example (P Q : Prop) : Q → (P → Q) ∧ (¬P → Q)">
+<h3>S5. Ignore an argument <small style="color:var(--dim)">· Days 05, 07</small></h3>
+<div class="goalbox"><span class="turn">⊢ Q → (P → Q) ∧ (¬P → Q)</span></div>
+<div class="cue"><b>Cue:</b> you already have <code>q : Q</code>, and every goal is "something <code>→ Q</code>".</div>
+<div class="cols">
+  <div class="col"><div class="h"><span class="pill p-b">Backward</span></div>
+<pre class="lean" data-mode="by">intro q
+constructor
+· intro _
+  exact q
+· intro _
+  exact q</pre></div>
+  <div class="col"><div class="h"><span class="pill p-b">Backward</span> + <code>&lt;;&gt;</code></div>
+<pre class="lean" data-mode="by">intro q
+constructor &lt;;&gt; intro _ &lt;;&gt; exact q</pre>
+<p class="why">Both goals have the same proof, so you can write it once.</p></div>
+  <div class="col win"><div class="h"><span class="pill p-t">Term</span></div>
+<pre class="lean" data-mode="term">fun q => ⟨fun _ => q, fun _ => q⟩</pre>
+<p class="why"><code>fun _ => q</code> says "ignore the input and return q". To delegate instead, use <code>intro q; simp [q]</code>.</p></div>
+</div>
+<div class="verdict"><b>Verdict:</b> once you can see the answer, write the term. If the halves are identical, <code>&lt;;&gt;</code> avoids repeating yourself.</div>
+</div>
+
+<!-- S6 curry -->
+<div class="scen" data-stmt="example (C D S : Prop) (h : C → D → S) : C ∧ D → S">
+<h3>S6. One pair vs. two arrows <small style="color:var(--dim)">· Day 05</small></h3>
+<div class="goalbox">h : C → D → S
+<span class="turn">⊢ C ∧ D → S</span>          <span style="color:var(--dim)">(and the reverse: h : C ∧ D → S ⊢ C → D → S)</span></div>
+<div class="cue"><b>Cue:</b> count the <b>arrows</b> in the goal. Each arrow gives one <code>intro</code> name. A pair input needs <code>⟨c, d⟩</code>.</div>
+<div class="cols">
+  <div class="col"><div class="h"><span class="pill p-b">Backward</span></div>
+<pre class="lean" data-mode="by">intro ⟨c, d⟩
+apply h     -- two goals: C, D
+· exact c
+· exact d</pre></div>
+  <div class="col win"><div class="h"><span class="pill p-m">Meet in middle</span></div>
+<pre class="lean" data-mode="by">intro ⟨c, d⟩
+exact h c d</pre>
+<p class="why">Reverse direction: <code>intro c d</code>, then <code>exact h ⟨c, d⟩</code>.</p></div>
+  <div class="col"><div class="h"><span class="pill p-t">Term</span></div>
+<pre class="lean" data-mode="term">fun ⟨c, d⟩ => h c d</pre>
+<p class="why">Reverse direction: <code>fun c d => h ⟨c, d⟩</code>.</p></div>
+</div>
+<div class="verdict"><b>Verdict:</b> <code>intro hp hq</code> on <code>P ∧ Q → …</code> fails because there is only one arrow. <code>intro c d</code> on <code>C → D → S</code> works because there are two.</div>
+</div>
+
+<div class="box key"><span class="tag">What the verdicts have in common</span>
+<b>Packed hypothesis:</b> go forward with <code>obtain</code>. <b>Goal with structure:</b> go backward with <code>intro</code>/<code>constructor</code>. <b>Chain to a single-letter goal:</b> go backward and let the goal choose. <b>Answer visible:</b> write the term. <b>Otherwise:</b> Peel → Unpack → Connect.</div>
+
+<!-- ============================================================ L7 -->
+<h2 id="L7"><span class="lv">L7</span>Drill: practice the model</h2>
+<p class="lede">Four exercises, each practicing a different level: picking a strategy, labeling lines, translating to a term, and diagnosing errors.</p>
+
+<h3>Drill A: name the strategy and the first move</h3>
+<div class="cards">
+  <details class="card"><summary>h : A ∧ B ∧ C
+⊢ C</summary><div class="a"><span class="pill p-f">Forward</span> <code>obtain ⟨_, _, hc⟩ := h</code>, then <code>exact hc</code>. Or directly: <code>exact h.2.2</code>.</div></details>
+  <details class="card"><summary>⊢ A → B → A</summary><div class="a"><span class="pill p-b">Backward</span> <code>intro a _</code>, then <code>exact a</code>. As a term: <code>fun a _ => a</code>.</div></details>
+  <details class="card"><summary>a : A    f : A → B    g : B → C
+⊢ C</summary><div class="a">Either works. Backward: <code>apply g; apply f; exact a</code>. Forward: <code>have b := f a</code>, and so on. Term: <code>g (f a)</code>.</div></details>
+  <details class="card"><summary>ha : A    hb : B
+⊢ B ∧ A</summary><div class="a"><span class="pill p-m">Connect</span> <code>exact ⟨hb, ha⟩</code>. Both halves are already available.</div></details>
+  <details class="card"><summary>hp : P
+⊢ ¬¬P</summary><div class="a"><span class="pill p-b">Backward</span> <code>intro hnp</code> (since <code>¬¬P</code> is <code>¬P → False</code>), then <code>exact hnp hp</code>.</div></details>
+  <details class="card"><summary>h : (A → B) ∧ A
+⊢ B</summary><div class="a"><span class="pill p-f">Forward</span> <code>obtain ⟨f, a⟩ := h</code>, then <code>exact f a</code>. Term: <code>h.1 h.2</code>.</div></details>
+</div>
+
+<h3>Drill B: label each line</h3>
+<p>For each line, say whether it is <span class="pill p-b">B</span> backward (changes the goal), <span class="pill p-f">F</span> forward (changes the hypotheses), or <span class="pill p-m">C</span> close.</p>
+<details class="card"><summary>intro s
+obtain ⟨hc, hd⟩ := h
+constructor
+· exact hc s
+· exact hd s</summary><div class="a">
+<code>intro s</code> <span class="pill p-b">B</span> · <code>obtain</code> <span class="pill p-f">F</span> · <code>constructor</code> <span class="pill p-b">B</span> · <code>exact hc s</code> <span class="pill p-m">C</span> · <code>exact hd s</code> <span class="pill p-m">C</span>. This proof meets in the middle.</div></details>
+<details class="card"><summary>intro c
+have a : A := h1 c
+have s : S := h2 a
+exact s</summary><div class="a">
+<code>intro</code> <span class="pill p-b">B</span> · <code>have</code> <span class="pill p-f">F</span> · <code>have</code> <span class="pill p-f">F</span> · <code>exact</code> <span class="pill p-m">C</span>. After one peel, this proof is entirely forward.</div></details>
+
+<h3>Drill C: translate a tactic proof into a term</h3>
+<details class="card"><summary>intro ⟨c, d⟩
+exact h c d</summary><div class="a"><code>fun ⟨c, d⟩ => h c d</code>. Each <code>intro</code> becomes a <code>fun</code>, and the <code>exact</code> part becomes the body.</div></details>
+<details class="card"><summary>intro q
+constructor
+· intro _
+  exact q
+· intro _
+  exact q</summary><div class="a"><code>fun q => ⟨fun _ => q, fun _ => q⟩</code>. <code>constructor</code> becomes <code>⟨_, _⟩</code>, and each bullet fills one slot.</div></details>
+
+<h3>Drill D: diagnose the error</h3>
+<details class="card"><summary>⊢ P ∧ Q → Q ∧ P
+intro hp hq       -- error: no additional binders</summary><div class="a">The goal has only one arrow, so <code>hp</code> takes the whole <code>P ∧ Q</code> and there is nothing left for <code>hq</code>. Use <code>intro ⟨hp, hq⟩</code> to unpack the pair as you introduce it.</div></details>
+<details class="card"><summary>⊢ P ∧ Q
+constructor hp    -- parse error</summary><div class="a"><code>constructor</code> takes no arguments; it only creates the goals. Supply the parts with <code>exact ⟨hp, hq⟩</code>, or with <code>refine ⟨hp, ?_⟩</code> to leave one part as a goal.</div></details>
+<details class="card"><summary>⊢ Q ∧ P   (after intro h; constructor)
+cases h; assumption
+cases h; assumption</summary><div class="a">This works but repeats the work. Unpack before you split: <code>intro ⟨hp, hq⟩</code>, then <code>exact ⟨hq, hp⟩</code>.</div></details>
+
+<!-- pocket card -->
+<div class="pocket">
+  <h3>Pocket card</h3>
+  <div class="grid2">
+    <div><b>L1 Picture</b><br>Build a bridge from HAVE to OWE. You're done when something you have is exactly what you owe.</div>
+    <div><b>L2 Strategies</b><br>Backward: "what would make the goal true?"<br>Forward: "what can I get from what I have?"<br>Meet in the middle: Peel → Unpack → Connect.<br>Direct: write the term.</div>
+    <div><b>L3 Rules</b><br>Backward = build the goal: <code>→</code> with <code>intro</code>, <code>∧</code> with <code>constructor</code>/<code>⟨⟩</code>.<br>Forward = use a hypothesis: <code>∧</code> with <code>obtain</code>/<code>.left</code>, <code>→</code> with <code>h a</code> (or backward with <code>apply h</code>).</div>
+    <div><b>L4–L5 Tactics as terms</b><br>Tactics fill <code>?_</code> holes in a term.<br><code>intro</code> writes <code>fun</code>, <code>constructor</code> writes <code>⟨?_, ?_⟩</code>, <code>apply h</code> writes <code>h ?_</code>, and <code>exact</code> fills the last hole.</div>
+  </div>
+  <p style="margin-top:.8rem;font-size:.9rem">Safe moves first (<code>intro</code>, <code>obtain</code>), choices later. If you're stuck, switch direction.</p>
+</div>
+
+<footer>Every Lean snippet type-checked against Lean v4.37.0-rc1 · Companion to <code>LeanLearning/Day04–Day07</code></footer>
+</div>
+
+<script>
+// Minimal Lean highlighter + copy buttons (copy prepends the scenario's example header).
+(function(){
+  const TAC = /\b(intro|exact|assumption|constructor|cases|obtain|have|simp|refine|apply|show_term)\b/g;
+  const KW  = /\b(example|by|fun|with|match|Prop)\b/g;
+  const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  document.querySelectorAll('pre.lean').forEach(pre => {
+    const src = pre.textContent;
+    pre.innerHTML = src.split('\n').map(line => {
+      const i = line.indexOf('--');
+      const code = i >= 0 ? line.slice(0, i) : line;
+      const com  = i >= 0 ? line.slice(i) : '';
+      const h = esc(code).replace(TAC, '<span class="t">$1</span>')
+                         .replace(KW, '<span class="k">$1</span>')
+                         .replace(/\?_/g, '<span class="hole">?_</span>')
+                         .replace(/([⟨⟩])/g, '<span class="s">$1</span>');
+      return h + (com ? '<span class="c">' + esc(com) + '</span>' : '');
+    }).join('\n');
+    const scen = pre.closest('.scen');
+    let text = src;
+    if (scen && pre.dataset.mode) {
+      const body = src.split('\n').map(l => '  ' + l).join('\n');
+      text = scen.dataset.stmt + (pre.dataset.mode === 'term' ? ' :=\n' : ' := by\n') + body;
+    }
+    const b = document.createElement('button');
+    b.className = 'copy'; b.textContent = 'copy';
+    b.onclick = () => navigator.clipboard.writeText(text).then(() => { b.textContent = 'copied'; setTimeout(() => b.textContent = 'copy', 1200); });
+    pre.appendChild(b);
+  });
+})();
+</script>
+</body>
+</html>
