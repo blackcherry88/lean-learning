@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 08: Local Functions, have vs let, fun vs λ</title>
+<!-- Every Lean snippet type-checked with the project toolchain (2026-12-05). -->
+<style>
+:root{
+  --bg:#fbfaf6; --card:#ffffff; --ink:#1d2230; --dim:#5d6678; --line:#e7e2d6;
+  --blue:#2d6cdf; --purple:#7a49d4; --green:#1c9a68; --red:#d43f3f;
+  --soft-blue:#eaf1fd; --soft-green:#e7f6ef; --soft-red:#fcebeb;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;font-size:16px}
+.wrap{max-width:880px;margin:0 auto;padding:2.2rem 1.2rem 4rem}
+h1{font-size:2rem;letter-spacing:-.02em}
+h1 span{background:linear-gradient(120deg,var(--blue),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--dim);margin:.3rem 0 1.6rem}
+h2{font-size:1.3rem;margin:2rem 0 .7rem;color:var(--purple)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem 1.2rem;margin:.8rem 0}
+pre{background:#1d2230;color:#e8e6df;border-radius:8px;padding:.8rem 1rem;overflow-x:auto;font-size:14px;line-height:1.5;margin:.6rem 0}
+code{font-family:"JetBrains Mono",Menlo,Consolas,monospace}
+p code,li code,td code{background:#f1eee6;padding:.05rem .3rem;border-radius:4px;font-size:.92em}
+.ok{color:#7fd8a8}.bad{color:#f28b8b}.cm{color:#8f97a8}
+table{width:100%;border-collapse:collapse;margin:.6rem 0;font-size:15px}
+th,td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--soft-blue)}
+.tip{background:var(--soft-green);border-left:4px solid var(--green);padding:.6rem .9rem;border-radius:6px;margin:.7rem 0}
+.warn{background:var(--soft-red);border-left:4px solid var(--red);padding:.6rem .9rem;border-radius:6px;margin:.7rem 0}
+ul{margin:.4rem 0 .4rem 1.3rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1><span>Day 08</span>: Local Functions, have vs let, fun vs λ</h1>
+<p class="sub">Running example: <code>(P ∧ Q ↔ R ∧ Q) ↔ Q → (P ↔ R)</code>. Because <code>→</code> binds tighter than <code>↔</code>, this reads as <code>(P ∧ Q ↔ R ∧ Q) ↔ (Q → (P ↔ R))</code>.</p>
+
+<h2>1. Defining a local function inside an <code>example</code></h2>
+<div class="warn"><code>def</code> and <code>theorem</code> are <b>top-level commands</b>. Inside a <code>by</code> block they fail with <code>unexpected identifier; expected command</code>. A <code>fun</code> can't be named either: in <code>fun forward h hq =&gt; …</code>, Lean reads <code>forward</code> as a parameter.</div>
+
+<table>
+<tr><th>Way</th><th>Where it lives</th><th>Notes</th></tr>
+<tr><td><code>have name (args) : T := …</code></td><td>inside the proof</td><td>Arguments go before the colon, so no <code>fun</code> is needed.</td></tr>
+<tr><td><code>have name : A → B := fun a =&gt; …</code></td><td>inside the proof</td><td>The same thing written as a lambda.</td></tr>
+<tr><td><code>where</code></td><td>right after the proof</td><td>The helpers can use the example's variables (<code>P Q R</code>).</td></tr>
+<tr><td><code>theorem name (P Q R : Prop) …</code></td><td>top level</td><td>Global name. You must pass <code>P Q R</code> explicitly.</td></tr>
+<tr><td>Anonymous, inline</td><td>inside <code>exact ⟨…, …⟩</code></td><td>No names. Each part's position in the pair says which direction it proves.</td></tr>
+</table>
+
+<div class="card">
+<b>A. <code>have</code> with arguments (the Day 08 answer)</b>
+<pre><code>example (P Q R : Prop): (P ∧ Q ↔ R ∧ Q) ↔ Q → (P ↔ R) := by
+  have forward (h : P ∧ Q ↔ R ∧ Q) (q : Q) : P ↔ R :=
+    ⟨fun p =&gt; (h.mp ⟨p, q⟩).left, fun r =&gt; (h.mpr ⟨r, q⟩).left⟩
+  have backward (h : Q → (P ↔ R)) : P ∧ Q ↔ R ∧ Q :=
+    ⟨fun pq =&gt; ⟨(h pq.right).mp pq.left, pq.right⟩,
+     fun rq =&gt; ⟨(h rq.right).mpr rq.left, rq.right⟩⟩
+  exact ⟨forward, backward⟩</code></pre>
+</div>
+
+<div class="card">
+<b>B. <code>where</code>: the closest thing to a "local def"</b>
+<pre><code>example (P Q R : Prop): (P ∧ Q ↔ R ∧ Q) ↔ Q → (P ↔ R) := by
+  exact ⟨forward, backward⟩
+where
+  forward (h : P ∧ Q ↔ R ∧ Q) (q : Q) : P ↔ R :=
+    ⟨fun p =&gt; (h.mp ⟨p, q⟩).left, fun r =&gt; (h.mpr ⟨r, q⟩).left⟩
+  backward (h : Q → (P ↔ R)) : P ∧ Q ↔ R ∧ Q :=
+    ⟨fun pq =&gt; ⟨(h pq.right).mp pq.left, pq.right⟩,
+     fun rq =&gt; ⟨(h rq.right).mpr rq.left, rq.right⟩⟩</code></pre>
+</div>
+
+<div class="card">
+<b>C. Top-level <code>theorem</code></b>
+<pre><code>theorem forward (P Q R : Prop) : (P ∧ Q ↔ R ∧ Q) → Q → (P ↔ R) :=
+  fun h hq =&gt; ⟨fun hp =&gt; (h.mp ⟨hp, hq⟩).left, fun hr =&gt; (h.mpr ⟨hr, hq⟩).left⟩
+
+example (P Q R : Prop): (P ∧ Q ↔ R ∧ Q) ↔ Q → (P ↔ R) := by
+  exact ⟨forward P Q R, backward P Q R⟩   <span class="cm">-- backward defined the same way</span></code></pre>
+<p>Use <code>theorem</code>, not <code>def</code>, for proofs. <code>def</code> still compiles but warns: <i>"Definition is a proposition; use theorem instead of def"</i>.</p>
+</div>
+
+<h2>2. Multi-line <code>have</code> bodies: term style vs tactic style</h2>
+<p>The body after <code>:=</code> doesn't have to be one line. You can write it in either of two styles:</p>
+<table>
+<tr><th>Style</th><th>Syntax</th><th>How it ends</th></tr>
+<tr><td><b>Term</b></td><td><code>have x : T :=</code> followed by nested <code>have</code>s</td><td>The last line is the value itself, such as <code>⟨pr, rp⟩</code>. There is no <code>exact</code>.</td></tr>
+<tr><td><b>Tactic</b></td><td><code>have x : T := by</code> followed by tactic steps</td><td>It has its own goal <code>T</code>. Close it with <code>exact</code> or other tactics.</td></tr>
+</table>
+<pre><code>example (P Q R : Prop): (P ∧ Q ↔ R ∧ Q) ↔ Q → (P ↔ R) := by
+  <span class="cm">-- Term style: nested haves, last line is the result</span>
+  have forward (h : P ∧ Q ↔ R ∧ Q) (q : Q) : P ↔ R :=
+    have pr : P → R := fun p =&gt;
+      have rq : R ∧ Q := h.mp ⟨p, q⟩
+      rq.left
+    have rp : R → P := fun r =&gt; (h.mpr ⟨r, q⟩).left
+    ⟨pr, rp⟩
+  <span class="cm">-- Tactic style: `:= by`, a mini proof with its own goal</span>
+  have backward (h : Q → (P ↔ R)) : P ∧ Q ↔ R ∧ Q := by
+    have pqrq : P ∧ Q → R ∧ Q := fun pq =&gt;
+      have pr : P ↔ R := h pq.right
+      ⟨pr.mp pq.left, pq.right⟩
+    have rqpq : R ∧ Q → P ∧ Q := fun rq =&gt; ⟨(h rq.right).mpr rq.left, rq.right⟩
+    exact ⟨pqrq, rqpq⟩
+  exact ⟨forward, backward⟩</code></pre>
+<div class="tip"><b>Indentation shows where the body ends.</b> Everything indented under <code>have forward …</code> belongs to it. The next line back at the outer level starts a new step. The two styles can be mixed: a tactic block can contain term-style <code>have</code>s, and a <code>fun</code> body can be a nested <code>have</code> chain.</div>
+
+<h2>3. <code>have</code> vs <code>let</code></h2>
+<table>
+<tr><th></th><th><code>have x : T := v</code></th><th><code>let x : T := v</code></th></tr>
+<tr><td>Context gets</td><td><code>x : T</code></td><td><code>x : T := v</code></td></tr>
+<tr><td>Body visible later?</td><td>No. Lean forgets <code>v</code>.</td><td>Yes. Lean can unfold <code>x</code> to <code>v</code>.</td></tr>
+<tr><td>Use for</td><td><b>Proofs</b> (the type is a <code>Prop</code>)</td><td><b>Data</b> you compute with (numbers, functions, lists)</td></tr>
+</table>
+<pre><code>example : True := by
+  let n : Nat := 5
+  have h : n = 5 := rfl   <span class="ok">-- ✅ Lean unfolds n to 5</span>
+  trivial
+
+example : True := by
+  have n : Nat := 5
+  have h : n = 5 := rfl   <span class="bad">-- ❌ Type mismatch: Lean doesn't know n is 5</span>
+  trivial</code></pre>
+<div class="tip"><b>Why prefer <code>have</code> for proofs:</b> once you know <code>P ↔ R</code> holds, you only care that it's true, not how it was proved. With <code>have</code>, later steps see only that it's true, and the context stays clean. Choose <code>let</code> only when a later step needs the actual value.</div>
+
+<h2>4. <code>fun</code> vs <code>λ</code></h2>
+<p><code>fun</code> and <code>λ</code> (type <code>\lambda</code>) are <b>the same keyword</b>, so use either. The arrow after the variables is what matters:</p>
+<pre><code>λ p =&gt; (h.mp ⟨p, q⟩).left    <span class="ok">-- ✅</span>
+λ p ↦ (h.mp ⟨p, q⟩).left     <span class="ok">-- ✅  (\mapsto)</span>
+λ p → (h.mp ⟨p, q⟩).left     <span class="bad">-- ❌ expected '↦', '=&gt;'</span>
+λ p ⇒ (h.mp ⟨p, q⟩).left     <span class="bad">-- ❌ expected '↦', '=&gt;'</span></code></pre>
+<ul>
+<li><code>→</code> is for <b>types</b>, as in <code>P → R</code>.</li>
+<li><code>=&gt;</code> or <code>↦</code> is for <b>functions</b>, read as "given <code>p</code>, return …".</li>
+</ul>
+
+<h2>5. Common mistakes from today</h2>
+<table>
+<tr><th>Wrong</th><th>Right</th><th>Why</th></tr>
+<tr><td><code>have fun forward(h q) =&gt;</code></td><td><code>have forward (h : …) (q : Q) : … :=</code></td><td><code>have</code> takes typed arguments before the colon</td></tr>
+<tr><td><code>h.mp p ∧ q</code></td><td><code>h.mp ⟨p, q⟩</code></td><td><code>∧</code> is a type. <code>⟨p, q⟩</code> builds the proof</td></tr>
+<tr><td><code>h.mp pq.left</code> (with <code>h : Q → (P ↔ R)</code>)</td><td><code>(h pq.right).mp pq.left</code></td><td>Apply <code>h</code> to a proof of <code>Q</code> first, to get the <code>↔</code></td></tr>
+<tr><td><code>backward (q h)</code></td><td><code>backward (h : Q → (P ↔ R))</code></td><td>This direction gets no <code>q</code>. Take it from <code>pq.right</code></td></tr>
+</table>
+
+</div>
+</body>
+</html>
