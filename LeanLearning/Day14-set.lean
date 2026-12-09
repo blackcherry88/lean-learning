@@ -26,10 +26,17 @@ example {A B : Set U} {x : U} (h1 : x ∈ A) (h2 : x ∉ B) : ¬A ⊆ B := by
   exact h2 xb
 
 
+/-- Double complement: `Aᶜᶜ = A`.
+Note: `a ∉ s` is just notation for `¬(a ∈ s)`. -/
 example (A : Set U) : Aᶜᶜ = A := by
-  ext x
+  ext x                                       -- goal: x ∈ Aᶜᶜ ↔ x ∈ A
+  -- `Set.mem_compl_iff : a ∈ sᶜ ↔ a ∉ s`. `Aᶜᶜ` is `(Aᶜ)ᶜ`, so we need it twice:
+  -- 1st rewrite (s := Aᶜ) peels the outer complement: x ∉ Aᶜ ↔ x ∈ A
+  -- 2nd rewrite (s := A) peels the inner one, which only appears after the 1st:
+  --   ¬¬(x ∈ A) ↔ x ∈ A
+  -- (`rw` fixes `s` from its first match, so one call can't do both.)
   rw [Set.mem_compl_iff, Set.mem_compl_iff]
-  push Not
+  push Not                                    -- remove double negation: x ∈ A ↔ x ∈ A
   rfl
 
 /-- Contrapositive for subsets: `A ⊆ B` exactly when `Bᶜ ⊆ Aᶜ`. -/
