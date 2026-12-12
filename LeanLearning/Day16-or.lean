@@ -57,3 +57,12 @@ theorem union_assoc (A B C : Set U) : (A ∪ B) ∪ C = A ∪ (B ∪ C)  := by
     · exact Or.inl (Or.inl ha)    -- x ∈ A
     · exact Or.inl (Or.inr hb)    -- x ∈ B
     · exact Or.inr hc             -- x ∈ C
+
+example (A B C : Set U) (h1 : A ∪ C ⊆ B ∪ C) (h2 : A ∩ C ⊆ B ∩ C) : A ⊆ B  := by
+  intro x xa
+  have xaorc : x ∈ A ∪ C := Or.inl xa
+  have xborc := h1 xaorc
+  rcases xborc with xb | xc
+  · exact xb
+  · have xac : x ∈ A ∩ C := ⟨xa, xc⟩
+    exact (h2 xac).left
