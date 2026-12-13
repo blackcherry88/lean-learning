@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 17: Set Statements Are Machines, Boxes and Envelopes</title>
+<!-- Every Lean snippet type-checked with the project toolchain (2026-12-13). -->
+<style>
+:root{
+  --bg:#fbfaf6; --card:#ffffff; --ink:#1d2230; --dim:#5d6678; --line:#e7e2d6;
+  --blue:#2d6cdf; --purple:#7a49d4; --green:#1c9a68; --red:#d43f3f; --orange:#d9822b;
+  --soft-blue:#eaf1fd; --soft-green:#e7f6ef; --soft-red:#fcebeb; --soft-orange:#fdf1e4; --soft-purple:#f2ecfc;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;font-size:16px}
+.wrap{max-width:900px;margin:0 auto;padding:2.2rem 1.2rem 4rem}
+h1{font-size:2rem;letter-spacing:-.02em}
+h1 span{background:linear-gradient(120deg,var(--blue),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--dim);margin:.3rem 0 1.6rem}
+h2{font-size:1.3rem;margin:2.4rem 0 .7rem;color:var(--purple)}
+h3{font-size:1.05rem;margin:1rem 0 .4rem}
+p{margin:.5rem 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem 1.2rem;margin:.8rem 0}
+pre{background:#1d2230;color:#e8e6df;border-radius:8px;padding:.8rem 1rem;overflow-x:auto;font-size:14px;line-height:1.55;margin:.6rem 0}
+code{font-family:"JetBrains Mono",Menlo,Consolas,monospace}
+p code,li code,td code,.chip code,.inline{background:#f1eee6;padding:.05rem .3rem;border-radius:4px;font-size:.92em}
+.cm{color:#8f97a8}
+table{width:100%;border-collapse:collapse;margin:.6rem 0;font-size:15px}
+th,td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--soft-blue)}
+.tip{background:var(--soft-green);border-left:4px solid var(--green);padding:.6rem .9rem;border-radius:6px;margin:.7rem 0}
+.warn{background:var(--soft-red);border-left:4px solid var(--red);padding:.6rem .9rem;border-radius:6px;margin:.7rem 0}
+.idea{background:var(--soft-purple);border-left:4px solid var(--purple);padding:.6rem .9rem;border-radius:6px;margin:.7rem 0}
+ul{margin:.4rem 0 .4rem 1.3rem}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:8px;padding:.35rem .8rem;margin:.15rem}
+button:hover:not(:disabled){border-color:var(--blue)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+/* three shapes */
+.shapes{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin:1rem 0}
+@media (max-width:700px){.shapes{grid-template-columns:1fr}}
+.shape{border-radius:12px;padding:.9rem 1rem;border:2px solid}
+.shape h3{margin:.3rem 0}
+.shape.machine{border-color:var(--blue);background:var(--soft-blue)}
+.shape.box{border-color:var(--green);background:var(--soft-green)}
+.shape.env{border-color:var(--orange);background:var(--soft-orange)}
+.shape svg{display:block;margin:0 auto}
+.tag{display:inline-block;font-size:.78rem;font-weight:600;padding:.05rem .5rem;border-radius:999px;color:#fff}
+.tag.machine{background:var(--blue)}.tag.box{background:var(--green)}.tag.env{background:var(--orange)}
+
+.mantra{font-size:1.25rem;text-align:center;font-weight:600;letter-spacing:.01em;padding:.9rem;border:2px dashed var(--purple);border-radius:12px;background:#fff;margin:1.2rem 0}
+.mantra b{color:var(--purple)}
+
+/* unfolder */
+.chips{display:flex;flex-wrap:wrap;gap:.3rem;margin:.4rem 0 .8rem}
+.chip{border-radius:999px}
+.chip.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip.active code{background:transparent;color:#fff}
+.ladder{list-style:none;margin:0;padding:0}
+.ladder li{border-left:3px solid var(--line);padding:.35rem .8rem;margin:.25rem 0;opacity:.12;transition:opacity .35s,border-color .35s}
+.ladder li.on{opacity:1;border-color:var(--purple)}
+.ladder .lbl{display:inline-block;min-width:6.5rem;color:var(--dim);font-size:.85rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+
+/* simulator */
+.sim svg{width:100%;height:auto;max-height:260px}
+.slot{transition:fill .3s,stroke .3s}
+.readout{font-family:"JetBrains Mono",Menlo,monospace;background:#1d2230;color:#e8e6df;border-radius:8px;padding:.6rem .9rem;margin:.5rem 0;font-size:14px;min-height:2.6rem}
+.readout .ok{color:#7fd8a8}.readout .bad{color:#f28b8b}
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem;margin:.3rem 0}
+.ctrl .lab{color:var(--dim);font-size:.9rem;min-width:7.5rem}
+
+/* stepper */
+.stepper pre span{display:block;border-radius:4px;padding:0 .3rem;margin:0 -.3rem;transition:background .3s}
+.stepper pre span.hl{background:#3d4a75}
+.stepper svg{width:100%;height:auto}
+.node{transition:opacity .3s}
+.node.dim{opacity:.18}
+.explain{min-height:3.2rem}
+
+/* cup & lid */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+@media (max-width:700px){.duo{grid-template-columns:1fr}}
+
+/* drill */
+.drill{text-align:center}
+.prompt{font-family:"JetBrains Mono",Menlo,monospace;font-size:1.6rem;margin:.8rem 0;min-height:2.4rem}
+.answers button{min-width:9rem;padding:.55rem 1rem;font-weight:600}
+.answers .machine{border-color:var(--blue);color:var(--blue)}
+.answers .box{border-color:var(--green);color:var(--green)}
+.answers .env{border-color:var(--orange);color:var(--orange)}
+.feedback{text-align:left;margin-top:.7rem;min-height:4rem}
+.score{color:var(--dim);font-size:.9rem}
+
+details{background:#fff;border:1px solid var(--line);border-radius:10px;padding:.6rem .9rem;margin:.5rem 0}
+details summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:.4rem}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1><span>Day 17</span>: Set Statements Are Machines, Boxes and Envelopes</h1>
+<p class="sub">A mental model for <code>⋂₀</code>, <code>⋃₀</code> and <code>⊆</code>: unfold the statement, recognise its <b>shape</b>, and the shape tells you how to build it and how to use it.</p>
+
+<div class="warn"><b>First, a small correction.</b> The "function with two inputs" picture belongs to <code>x ∈ ⋂₀ F</code> (intersection), not to <code>x ∈ ⋃₀ F</code> (union).
+<code>⋂₀</code> unfolds to <b>∀</b>, which is a function. <code>⋃₀</code> unfolds to <b>∃</b>, which is a pair. Section 5 shows why the two look so different.</div>
+
+<!-- ============================================================ -->
+<h2>1. Every proof has one of three shapes</h2>
+<p>Lean doesn't really know about sets. <code>x ∈ A ∩ B</code>, <code>A ⊆ B</code> and <code>x ∈ ⋂₀ F</code> are <b>notation</b> that unfolds to plain logic, and every piece of logic has one of three shapes:</p>
+
+<div class="shapes">
+  <div class="shape machine">
+    <svg width="150" height="90" viewBox="0 0 150 90" aria-hidden="true">
+      <rect x="40" y="18" width="70" height="50" rx="8" fill="#fff" stroke="#2d6cdf" stroke-width="2.5"/>
+      <rect x="10" y="30" width="30" height="10" rx="2" fill="#2d6cdf"/>
+      <rect x="10" y="48" width="30" height="10" rx="2" fill="#2d6cdf"/>
+      <polygon points="110,36 135,43 110,50" fill="#2d6cdf"/>
+      <circle cx="62" cy="43" r="6" fill="none" stroke="#2d6cdf" stroke-width="2"/>
+      <circle cx="88" cy="43" r="6" fill="none" stroke="#2d6cdf" stroke-width="2"/>
+      <text x="75" y="84" text-anchor="middle" font-size="12" fill="#2d6cdf">inputs → output</text>
+    </svg>
+    <h3><span class="tag machine">MACHINE</span> a function</h3>
+    <p>Comes from <code>∀</code>, <code>→</code>, <code>¬</code>, <code>⊆</code>, <code>⋂₀</code>.<br>
+    A proof waits for inputs and gives back a proof.</p>
+    <p><b>Build:</b> <code>intro</code> / <code>fun</code><br><b>Use:</b> apply it, <code>h a b</code></p>
+  </div>
+  <div class="shape box">
+    <svg width="150" height="90" viewBox="0 0 150 90" aria-hidden="true">
+      <rect x="25" y="20" width="100" height="48" rx="6" fill="#fff" stroke="#1c9a68" stroke-width="2.5"/>
+      <line x1="75" y1="20" x2="75" y2="68" stroke="#1c9a68" stroke-width="2"/>
+      <text x="50" y="49" text-anchor="middle" font-size="15" fill="#1c9a68">a</text>
+      <text x="100" y="49" text-anchor="middle" font-size="15" fill="#1c9a68">b</text>
+      <text x="75" y="84" text-anchor="middle" font-size="12" fill="#1c9a68">⟨a, b⟩</text>
+    </svg>
+    <h3><span class="tag box">BOX</span> a pair</h3>
+    <p>Comes from <code>∧</code>, <code>↔</code>, <code>∃</code>, <code>∩</code>, <code>⋃₀</code>.<br>
+    A proof holds every part at once.</p>
+    <p><b>Build:</b> <code>⟨a, b⟩</code>, <code>constructor</code><br><b>Use:</b> <code>obtain ⟨a, b⟩ := h</code>, <code>h.1</code></p>
+  </div>
+  <div class="shape env">
+    <svg width="150" height="90" viewBox="0 0 150 90" aria-hidden="true">
+      <rect x="25" y="20" width="100" height="48" rx="4" fill="#fff" stroke="#d9822b" stroke-width="2.5"/>
+      <polyline points="25,20 75,50 125,20" fill="none" stroke="#d9822b" stroke-width="2"/>
+      <rect x="95" y="52" width="26" height="12" rx="2" fill="#d9822b"/>
+      <text x="108" y="61.5" text-anchor="middle" font-size="9" fill="#fff">LEFT</text>
+      <text x="75" y="84" text-anchor="middle" font-size="12" fill="#d9822b">Or.inl a</text>
+    </svg>
+    <h3><span class="tag env">ENVELOPE</span> a choice</h3>
+    <p>Comes from <code>∨</code>, <code>∪</code>.<br>
+    A proof holds <b>one</b> proof, labelled left or right.</p>
+    <p><b>Build:</b> <code>Or.inl</code> / <code>Or.inr</code><br><b>Use:</b> <code>rcases h with a | b</code></p>
+  </div>
+</div>
+
+<div class="mantra"><b>∀</b> waits &nbsp;·&nbsp; <b>∃</b> shows &nbsp;·&nbsp; <b>∧</b> packs &nbsp;·&nbsp; <b>∨</b> picks &nbsp;·&nbsp; <b>⊆</b> forwards</div>
+
+<!-- ============================================================ -->
+<h2>2. The unfolder: from set notation to shape</h2>
+<p>Pick a statement, then press <b>Unfold ▸</b> to go down one step at a time. Before each press, try to say the next step yourself.</p>
+
+<div class="card">
+  <div class="chips" id="chips" role="group" aria-label="Statements to unfold"></div>
+  <ol class="ladder" id="ladder" aria-live="polite">
+    <li><span class="lbl">Statement</span> <code id="u0"></code></li>
+    <li><span class="lbl">Unfolds to</span> <code id="u1"></code></li>
+    <li><span class="lbl">Shape</span> <span id="u2"></span></li>
+    <li><span class="lbl">Build it</span> <code id="u3"></code></li>
+    <li><span class="lbl">Use it</span> <code id="u4"></code></li>
+  </ol>
+  <div class="ctrl"><button class="primary" id="unfoldBtn">Unfold ▸</button><button id="unfoldAll">Show all</button><button id="unfoldReset">Hide</button></div>
+</div>
+
+<!-- ============================================================ -->
+<h2>3. Why <code>x ∈ ⋂₀ F</code> takes two inputs</h2>
+<p><code>∀ t ∈ F, x ∈ t</code> is shorthand for <code>∀ t, t ∈ F → x ∈ t</code>. Read it as a promise:</p>
+<div class="idea">"Give me <b>any set <code>t</code></b>, and <b>evidence that <code>t ∈ F</code></b>, and I'll give you back <b>evidence that <code>x ∈ t</code></b>."</div>
+<p>The two inputs go in one at a time. Feeding the first one gives you a <b>smaller machine</b> that is still waiting for the second. Try it below with the family <code>F = {A, B, C}</code> (the set <code>D</code> is not in <code>F</code>).</p>
+
+<div class="card sim">
+  <svg viewBox="0 0 640 230" role="img" aria-labelledby="simTitle">
+    <title id="simTitle">A machine h with two input slots and one output</title>
+    <rect x="200" y="40" width="240" height="140" rx="16" fill="#eaf1fd" stroke="#2d6cdf" stroke-width="3"/>
+    <text x="320" y="72" text-anchor="middle" font-size="20" font-weight="700" fill="#2d6cdf" font-family="Menlo,monospace">h</text>
+    <text x="320" y="96" text-anchor="middle" font-size="13" fill="#5d6678" font-family="Menlo,monospace">h : x ∈ ⋂₀ F</text>
+    <!-- slot 1 -->
+    <rect id="slot1" class="slot" x="20" y="62" width="180" height="40" rx="8" fill="#fff" stroke="#9aa6bd" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="110" y="54" text-anchor="middle" font-size="12" fill="#5d6678">slot 1: a set t</text>
+    <text id="s1txt" x="110" y="88" text-anchor="middle" font-size="16" fill="#9aa6bd" font-family="Menlo,monospace">?</text>
+    <!-- slot 2 -->
+    <rect id="slot2" class="slot" x="20" y="132" width="180" height="40" rx="8" fill="#fff" stroke="#9aa6bd" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="110" y="124" text-anchor="middle" font-size="12" fill="#5d6678">slot 2: evidence t ∈ F</text>
+    <text id="s2txt" x="110" y="158" text-anchor="middle" font-size="16" fill="#9aa6bd" font-family="Menlo,monospace">?</text>
+    <!-- gears -->
+    <g id="gears" transform="translate(320 135)">
+      <circle r="22" fill="none" stroke="#2d6cdf" stroke-width="3" stroke-dasharray="8 5"/>
+      <circle r="6" fill="#2d6cdf"/>
+    </g>
+    <!-- output -->
+    <polygon points="440,95 470,110 440,125" fill="#2d6cdf"/>
+    <rect id="outbox" class="slot" x="475" y="90" width="150" height="40" rx="8" fill="#fff" stroke="#9aa6bd" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="550" y="82" text-anchor="middle" font-size="12" fill="#5d6678">output</text>
+    <text id="outtxt" x="550" y="116" text-anchor="middle" font-size="16" fill="#9aa6bd" font-family="Menlo,monospace">waiting…</text>
+  </svg>
+
+  <div class="ctrl"><span class="lab">Slot 1 (pick t):</span>
+    <button data-t="A">A</button><button data-t="B">B</button><button data-t="C">C</button><button data-t="D">D</button>
+  </div>
+  <div class="ctrl"><span class="lab">Slot 2:</span>
+    <button id="proofBtn" disabled>insert evidence t ∈ F</button>
+    <button id="simReset">Reset</button>
+  </div>
+  <div class="readout" id="readout" aria-live="polite"></div>
+</div>
+
+<pre><code><span class="cm">-- The same thing in Lean: each argument peels one layer off the type.</span>
+example (x : U) (F : Set (Set U)) (h : x ∈ ⋂₀ F) (t : Set U) (ht : t ∈ F) : x ∈ t := by
+  have step1 : t ∈ F → x ∈ t := h t      <span class="cm">-- one input: a smaller machine</span>
+  have step2 : x ∈ t := h t ht            <span class="cm">-- two inputs: the result</span>
+  exact step2</code></pre>
+
+<div class="tip"><b>Why a function?</b> A proof of "for every <code>t</code>, …" must work for <i>whatever</i> <code>t</code> someone names. "Give me any input and I'll answer for it" is exactly what a function is. The output type <code>x ∈ t</code> mentions the input <code>t</code>, so this is a <i>dependent</i> function: what it returns depends on what you put in.</div>
+
+<!-- ============================================================ -->
+<h2>4. <code>⊆</code> is a machine with a ghost slot</h2>
+<p>In Mathlib, <code>A ⊆ B</code> unfolds to <code>∀ ⦃x⦄, x ∈ A → x ∈ B</code>. The double brackets <code>⦃x⦄</code> make the first slot a <b>ghost slot</b>: Lean fills it in for you by reading <code>x</code> off the type of the evidence.</p>
+
+<table>
+<tr><th>Statement</th><th>Slot 1</th><th>Slot 2</th><th>How you call it</th></tr>
+<tr><td><code>h : x ∈ ⋂₀ F</code></td><td><code>t</code> visible</td><td><code>ht : t ∈ F</code></td><td><code>h t ht</code></td></tr>
+<tr><td><code>h : A ⊆ B</code></td><td><code>x</code> <b>ghost</b></td><td><code>hx : x ∈ A</code></td><td><code>h hx</code> &nbsp;(or <code>@h x hx</code> to fill the ghost slot yourself)</td></tr>
+</table>
+
+<p>When you <b>build</b> a <code>⊆</code>, both slots appear in <code>intro x hx</code> / <code>fun x hx =&gt; …</code>. When you <b>use</b> one, you only pass the evidence.</p>
+
+<h3>The star of Day 17: <code>F ⊆ F ∪ G</code> is an adapter</h3>
+<p>Unfold it: <code>∀ ⦃t⦄, t ∈ F → t ∈ F ∨ t ∈ G</code>. It is a machine that takes evidence <code>t ∈ F</code> and puts it in a <b>left</b> envelope. That's all <code>Or.inl</code> does:</p>
+<pre><code>theorem sub_left (F G : Set (Set U)) : F ⊆ F ∪ G :=
+  fun t htF =&gt; Or.inl htF               <span class="cm">-- Mathlib calls this Set.subset_union_left</span>
+
+<span class="cm">-- Tactic version: intro opens the machine's slots</span>
+example (F G : Set (Set U)) : F ⊆ F ∪ G := by
+  intro t htF
+  exact Or.inl htF</code></pre>
+<p>Think of it as a <b>plug adapter</b>: it turns an "<code>t ∈ F</code>" plug into an "<code>t ∈ F ∪ G</code>" plug, so you can connect it to a machine that only accepts the second kind.</p>
+
+<!-- ============================================================ -->
+<h2>5. Your proof, as machines and adapters</h2>
+<p>Here is the <code>(→)</code> half of your proof that <code>⋂₀ (F ∪ G) = ⋂₀ F ∩ ⋂₀ G</code>, building <code>xinF</code>. Step through it: each line is one move in the diagram.</p>
+
+<div class="card stepper">
+<pre><code><span data-s="0">intro h                              <span class="cm">-- h : a machine for every t ∈ F ∪ G</span></span><span data-s="1">have xinF : x ∈ ⋂₀ F := by           <span class="cm">-- goal: build a machine for every t ∈ F</span></span><span data-s="2">  intro t tinF                       <span class="cm">-- open its slots: t and tinF : t ∈ F</span></span><span data-s="3">  have tinFG : t ∈ F ∪ G := Or.inl tinF   <span class="cm">-- adapter</span></span><span data-s="4">  exact h t tinFG                    <span class="cm">-- feed the big machine</span></span></code></pre>
+
+  <svg viewBox="0 0 700 200" role="img" aria-labelledby="pipeTitle">
+    <title id="pipeTitle">The evidence t ∈ F goes through the Or.inl adapter into machine h, which outputs x ∈ t</title>
+    <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5d6678"/></marker></defs>
+    <g class="node" data-n="1">
+      <rect x="8" y="8" width="684" height="184" rx="16" fill="none" stroke="#7a49d4" stroke-width="2.5" stroke-dasharray="8 5"/>
+      <text x="24" y="32" font-size="14" fill="#7a49d4" font-family="Menlo,monospace">xinF : x ∈ ⋂₀ F   (the new machine you are building)</text>
+    </g>
+    <g class="node" data-n="2">
+      <rect x="28" y="80" width="150" height="54" rx="8" fill="#fff" stroke="#1d2230" stroke-width="2"/>
+      <text x="103" y="103" text-anchor="middle" font-size="13" font-family="Menlo,monospace">t</text>
+      <text x="103" y="123" text-anchor="middle" font-size="13" font-family="Menlo,monospace">tinF : t ∈ F</text>
+    </g>
+    <g class="node" data-n="3">
+      <line x1="178" y1="107" x2="222" y2="107" stroke="#5d6678" stroke-width="2" marker-end="url(#arr)"/>
+      <rect x="224" y="82" width="110" height="50" rx="25" fill="#fdf1e4" stroke="#d9822b" stroke-width="2.5"/>
+      <text x="279" y="104" text-anchor="middle" font-size="13" fill="#d9822b" font-weight="700" font-family="Menlo,monospace">Or.inl</text>
+      <text x="279" y="122" text-anchor="middle" font-size="11" fill="#d9822b">adapter</text>
+      <line x1="334" y1="107" x2="366" y2="107" stroke="#5d6678" stroke-width="2" marker-end="url(#arr)"/>
+      <text x="350" y="160" text-anchor="middle" font-size="12" fill="#5d6678" font-family="Menlo,monospace">tinFG : t ∈ F ∪ G</text>
+    </g>
+    <g class="node" data-n="0">
+      <rect x="368" y="62" width="150" height="90" rx="12" fill="#eaf1fd" stroke="#2d6cdf" stroke-width="3"/>
+      <text x="443" y="100" text-anchor="middle" font-size="18" font-weight="700" fill="#2d6cdf" font-family="Menlo,monospace">h</text>
+      <text x="443" y="122" text-anchor="middle" font-size="11" fill="#5d6678" font-family="Menlo,monospace">∀ t ∈ F ∪ G, x ∈ t</text>
+    </g>
+    <g class="node" data-n="4">
+      <line x1="518" y1="107" x2="558" y2="107" stroke="#5d6678" stroke-width="2" marker-end="url(#arr)"/>
+      <rect x="560" y="82" width="116" height="50" rx="8" fill="#e7f6ef" stroke="#1c9a68" stroke-width="2.5"/>
+      <text x="618" y="112" text-anchor="middle" font-size="14" fill="#1c9a68" font-weight="700" font-family="Menlo,monospace">x ∈ t ✓</text>
+    </g>
+  </svg>
+  <p class="explain" id="stepText" aria-live="polite"></p>
+  <div class="ctrl"><button id="stPrev">◂ Back</button><button class="primary" id="stNext">Next ▸</button><span class="score" id="stCount"></span></div>
+</div>
+
+<p>Collapse the diagram and you get the compressed version from the second solution, which is just <b>"adapter, then machine"</b>:</p>
+<pre><code>have hF : x ∈ ⋂₀ F := fun t htF =&gt; hFG t (Or.inl htF)
+<span class="cm">--                     └ open slots ┘  └ machine ┘ └ adapter ┘</span></code></pre>
+
+<div class="idea"><b>Bonus insight: adapters reverse direction.</b> An adapter <code>F ⊆ G</code> turns F-evidence into G-evidence. So any machine that accepts every <code>t ∈ G</code> also accepts every <code>t ∈ F</code>: connect the adapter in front. That proves
+<code>F ⊆ G → ⋂₀ G ⊆ ⋂₀ F</code>, the example at the top of your Day 17 file. A <b>bigger</b> family means a <b>more demanding</b> machine, so a <b>smaller</b> intersection.</div>
+
+<!-- ============================================================ -->
+<h2>6. Cup and lid: telling <code>⋂₀</code> and <code>⋃₀</code> apart</h2>
+<div class="duo">
+  <div class="card">
+    <svg viewBox="0 0 260 140" width="100%" role="img" aria-labelledby="lidT"><title id="lidT">A lid covering every ball</title>
+      <path d="M30,115 L30,70 Q130,-10 230,70 L230,115" fill="none" stroke="#2d6cdf" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="70" cy="100" r="14" fill="#eaf1fd" stroke="#2d6cdf" stroke-width="2"/><text x="70" y="105" text-anchor="middle" font-size="13">t₁</text>
+      <circle cx="110" cy="100" r="14" fill="#eaf1fd" stroke="#2d6cdf" stroke-width="2"/><text x="110" y="105" text-anchor="middle" font-size="13">t₂</text>
+      <circle cx="150" cy="100" r="14" fill="#eaf1fd" stroke="#2d6cdf" stroke-width="2"/><text x="150" y="105" text-anchor="middle" font-size="13">t₃</text>
+      <circle cx="190" cy="100" r="14" fill="#eaf1fd" stroke="#2d6cdf" stroke-width="2"/><text x="190" y="105" text-anchor="middle" font-size="13">…</text>
+      <text x="130" y="135" text-anchor="middle" font-size="13" fill="#2d6cdf">∩ / ⋂ is a lid: it covers EVERY one</text>
+    </svg>
+    <p><code>x ∈ ⋂₀ F</code> ⟶ <code>∀ t ∈ F, x ∈ t</code> ⟶ <span class="tag machine">MACHINE</span></p>
+    <p>You can't list every <code>t</code>, so you promise to handle whichever one comes: <code>intro t ht</code>.</p>
+  </div>
+  <div class="card">
+    <svg viewBox="0 0 260 140" width="100%" role="img" aria-labelledby="cupT"><title id="cupT">A cup holding one ball</title>
+      <path d="M60,25 L60,80 Q130,145 200,80 L200,25" fill="none" stroke="#1c9a68" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="130" cy="82" r="18" fill="#e7f6ef" stroke="#1c9a68" stroke-width="2"/><text x="130" y="88" text-anchor="middle" font-size="15">t</text>
+      <text x="130" y="135" text-anchor="middle" font-size="13" fill="#1c9a68">∪ / ⋃ is a cup: it holds ONE you can show</text>
+    </svg>
+    <p><code>x ∈ ⋃₀ F</code> ⟶ <code>∃ t, t ∈ F ∧ x ∈ t</code> ⟶ <span class="tag box">BOX</span> <code>⟨t, ht, hx⟩</code></p>
+    <p>You point at one witness: "this <code>t</code>, it's in <code>F</code>, and <code>x</code> is in it."</p>
+  </div>
+</div>
+
+<h3>Family versions are the binary ones, scaled up</h3>
+<table>
+<tr><th>Binary</th><th>Shape</th><th>Family</th><th>Shape</th><th>Link</th></tr>
+<tr><td><code>x ∈ A ∩ B</code><br>= <code>x ∈ A ∧ x ∈ B</code></td><td><span class="tag box">BOX</span> of 2</td>
+    <td><code>x ∈ ⋂₀ F</code><br>= <code>∀ t ∈ F, x ∈ t</code></td><td><span class="tag machine">MACHINE</span></td>
+    <td>A machine over a 2-member family is a box of 2 proofs: <code>⋂₀ {A, B} = A ∩ B</code>. When the family is too big to list, the box becomes a machine.</td></tr>
+<tr><td><code>x ∈ A ∪ B</code><br>= <code>x ∈ A ∨ x ∈ B</code></td><td><span class="tag env">ENVELOPE</span></td>
+    <td><code>x ∈ ⋃₀ F</code><br>= <code>∃ t ∈ F, x ∈ t</code></td><td><span class="tag box">BOX</span> with a witness</td>
+    <td>The envelope's label ("left" or "right") grows into a <b>named witness</b> <code>t</code>.</td></tr>
+</table>
+<pre><code><span class="cm">-- A machine over {A, B}: check each of the two cases.</span>
+example (A B : Set U) (x : U) (hA : x ∈ A) (hB : x ∈ B) : x ∈ ⋂₀ {A, B} := by
+  intro t ht
+  rcases ht with rfl | rfl
+  · exact hA
+  · exact hB
+
+<span class="cm">-- Unpack a ⋃₀-box over {A, B}: the witness is either A or B, which gives an envelope.</span>
+example (A B : Set U) (x : U) (h : x ∈ ⋃₀ {A, B}) : x ∈ A ∨ x ∈ B := by
+  obtain ⟨t, ht, hxt⟩ := h
+  rcases ht with rfl | rfl
+  · exact Or.inl hxt
+  · exact Or.inr hxt</code></pre>
+
+<!-- ============================================================ -->
+<h2>7. Drill: name the shape</h2>
+<p>Recall builds memory faster than rereading. Name each statement's shape after unfolding, and aim for a streak of 10.</p>
+<div class="card drill">
+  <div class="score" id="score">score 0 / 0 · streak 0</div>
+  <div class="prompt" id="prompt" aria-live="polite"></div>
+  <div class="answers">
+    <button class="machine" data-a="machine">⚙ Machine</button>
+    <button class="box" data-a="box">▣ Box</button>
+    <button class="env" data-a="env">✉ Envelope</button>
+  </div>
+  <div class="feedback" id="feedback" aria-live="polite"></div>
+  <button id="nextQ" class="primary" hidden>Next ▸</button>
+</div>
+
+<!-- ============================================================ -->
+<h2>8. Exercises: say the shape, then write the term</h2>
+<p>For each one, unfold the goal and name its shape. Then write a <b>one-line term</b>: a machine is a <code>fun</code>, a box is <code>⟨…⟩</code>. All answers have been type-checked.</p>
+
+<details><summary>1. <code>A ⊆ A</code></summary>
+<p>A machine that hands back its input: the identity function.</p>
+<pre><code>example (A : Set U) : A ⊆ A := fun x hx =&gt; hx</code></pre>
+<p class="cm">Lean may warn that <code>x</code> is unused. That's the ghost slot. Write <code>fun _ hx =&gt; hx</code> to silence it.</p></details>
+
+<details><summary>2. <code>A ⊆ B → B ⊆ C → A ⊆ C</code></summary>
+<p>Connect two machines in a row: function composition.</p>
+<pre><code>example (A B C : Set U) (hAB : A ⊆ B) (hBC : B ⊆ C) : A ⊆ C :=
+  fun x hx =&gt; hBC (hAB hx)</code></pre></details>
+
+<details><summary>3. <code>G ⊆ F ∪ G</code></summary>
+<p>The same adapter, but using the <b>right</b> envelope.</p>
+<pre><code>example (F G : Set (Set U)) : G ⊆ F ∪ G := fun t htG =&gt; Or.inr htG</code></pre></details>
+
+<details><summary>4. <code>t ∈ F → ⋂₀ F ⊆ t</code></summary>
+<p>Given <code>hx : x ∈ ⋂₀ F</code> (a machine), feed it <code>t</code> and <code>ht</code>.</p>
+<pre><code>example (F : Set (Set U)) (t : Set U) (ht : t ∈ F) : ⋂₀ F ⊆ t :=
+  fun x hx =&gt; hx t ht</code></pre></details>
+
+<details><summary>5. <code>t ∈ F → t ⊆ ⋃₀ F</code></summary>
+<p>The goal <code>x ∈ ⋃₀ F</code> is a box: put in the witness and both proofs.</p>
+<pre><code>example (F : Set (Set U)) (t : Set U) (ht : t ∈ F) : t ⊆ ⋃₀ F :=
+  fun x hx =&gt; ⟨t, ht, hx⟩</code></pre></details>
+
+<details><summary>6. <code>G ⊆ F → ⋂₀ F ⊆ ⋂₀ G</code> (adapters reverse direction)</summary>
+<p>This machine has four slots: <code>x</code>, <code>hx</code>, <code>t</code>, <code>htG</code>. The adapter <code>h</code> turns <code>htG</code> into <code>t ∈ F</code>.</p>
+<pre><code>example (F G : Set (Set U)) (h : G ⊆ F) : ⋂₀ F ⊆ ⋂₀ G :=
+  fun x hx t htG =&gt; hx t (h htG)</code></pre></details>
+
+<details><summary>7. <code>F ⊆ G → ⋃₀ F ⊆ ⋃₀ G</code></summary>
+<p>Open the box, swap the middle proof through the adapter, and close it again.</p>
+<pre><code>example (F G : Set (Set U)) (h : F ⊆ G) : ⋃₀ F ⊆ ⋃₀ G := by
+  intro x hx
+  obtain ⟨t, htF, hxt⟩ := hx
+  exact ⟨t, h htF, hxt⟩</code></pre></details>
+
+<div class="tip"><b>To remember:</b> when you're stuck, unfold the goal in your head and ask what shape it is. A machine means <code>intro</code>. A box means <code>constructor</code> or <code>⟨…⟩</code>. An envelope means choose <code>Or.inl</code> or <code>Or.inr</code>. For a hypothesis, a machine gets applied, a box gets opened with <code>obtain</code>, and an envelope gets split with <code>rcases</code>.</div>
+
+</div>
+
+<script>
+/* ---------- 2. unfolder ---------- */
+const SHAPE = {
+  machine: '<span class="tag machine">MACHINE</span>',
+  box: '<span class="tag box">BOX</span>',
+  env: '<span class="tag env">ENVELOPE</span>'
+};
+const UNFOLD = [
+  {s:'x ∈ A ∩ B', u:'x ∈ A ∧ x ∈ B', k:'box', d:' with two parts', b:'⟨hA, hB⟩', use:'h.1 · h.2 · obtain ⟨hA, hB⟩ := h'},
+  {s:'x ∈ A ∪ B', u:'x ∈ A ∨ x ∈ B', k:'env', d:' holding one proof, left or right', b:'Or.inl hA   or   Or.inr hB', use:'rcases h with hA | hB'},
+  {s:'A ⊆ B', u:'∀ ⦃x⦄, x ∈ A → x ∈ B', k:'machine', d:' with a ghost slot x and an evidence slot', b:'fun x hx => …   /   intro x hx', use:'h hx   : x ∈ B'},
+  {s:'x ∈ ⋂₀ F', u:'∀ t, t ∈ F → x ∈ t', k:'machine', d:' with two visible slots: t and ht', b:'fun t ht => …   /   intro t ht', use:'h t ht   : x ∈ t'},
+  {s:'x ∈ ⋃₀ F', u:'∃ t, t ∈ F ∧ x ∈ t', k:'box', d:' holding a witness t and two proofs', b:'⟨t, ht, hx⟩', use:'obtain ⟨t, ht, hx⟩ := h'},
+  {s:'F ⊆ F ∪ G', u:'∀ ⦃t⦄, t ∈ F → t ∈ F ∨ t ∈ G', k:'machine', d:' (an adapter: it outputs a left envelope)', b:'fun t ht => Or.inl ht', use:'sub ht   : t ∈ F ∪ G'},
+  {s:'x ∈ Aᶜ', u:'x ∈ A → False', k:'machine', d:' that turns a proof of x ∈ A into False', b:'fun hx => …   /   intro hx', use:'h hx   : False'},
+  {s:'A = B', u:'(after ext x)  ∀ x, x ∈ A ↔ x ∈ B', k:'machine', d:' that outputs a box of two machines (↔)', b:'ext x; constructor', use:'rw [h]'}
+];
+let cur = 0, depth = 1;
+const chips = document.getElementById('chips');
+UNFOLD.forEach((it,i)=>{
+  const b = document.createElement('button');
+  b.className = 'chip'; b.innerHTML = '<code></code>'; b.firstChild.textContent = it.s;
+  b.onclick = ()=>{cur=i; depth=1; renderUnfold();};
+  chips.appendChild(b);
+});
+function renderUnfold(){
+  const it = UNFOLD[cur];
+  [...chips.children].forEach((c,i)=>{c.classList.toggle('active', i===cur); c.setAttribute('aria-pressed', i===cur);});
+  document.getElementById('u0').textContent = it.s;
+  document.getElementById('u1').textContent = it.u;
+  document.getElementById('u2').innerHTML = SHAPE[it.k] + it.d;
+  document.getElementById('u3').textContent = it.b;
+  document.getElementById('u4').textContent = it.use;
+  [...document.querySelectorAll('#ladder li')].forEach((li,i)=>li.classList.toggle('on', i<depth));
+  document.getElementById('unfoldBtn').disabled = depth>=5;
+}
+document.getElementById('unfoldBtn').onclick = ()=>{depth=Math.min(5,depth+1); renderUnfold();};
+document.getElementById('unfoldAll').onclick = ()=>{depth=5; renderUnfold();};
+document.getElementById('unfoldReset').onclick = ()=>{depth=1; renderUnfold();};
+renderUnfold();
+
+/* ---------- 3. simulator ---------- */
+const INF = new Set(['A','B','C']);
+let simT = null, simProved = false;
+const $ = id => document.getElementById(id);
+function setSlot(rectId, txtId, text, state){
+  const r = $(rectId), t = $(txtId);
+  const col = {empty:['#fff','#9aa6bd','#9aa6bd'], full:['#eaf1fd','#2d6cdf','#1d2230'], bad:['#fcebeb','#d43f3f','#d43f3f'], ok:['#e7f6ef','#1c9a68','#1c9a68']}[state];
+  r.setAttribute('fill', col[0]); r.setAttribute('stroke', col[1]);
+  r.setAttribute('stroke-dasharray', state==='empty' ? '6 4' : 'none');
+  t.setAttribute('fill', col[2]); t.textContent = text;
+}
+function spin(){
+  const g = $('gears');
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  g.animate([{transform:'translate(320px,135px) rotate(0deg)'},{transform:'translate(320px,135px) rotate(360deg)'}],{duration:700});
+}
+function renderSim(){
+  const rd = $('readout');
+  if (!simT){
+    setSlot('slot1','s1txt','?','empty'); setSlot('slot2','s2txt','?','empty'); setSlot('outbox','outtxt','waiting…','empty');
+    $('proofBtn').disabled = true; $('proofBtn').textContent = 'insert evidence t ∈ F';
+    rd.innerHTML = 'h : ∀ t, t ∈ F → x ∈ t   <span class="ok">-- waiting for 2 inputs</span>';
+    return;
+  }
+  setSlot('slot1','s1txt',simT,'full');
+  const inF = INF.has(simT);
+  $('proofBtn').textContent = 'insert h' + simT + ' : ' + simT + ' ∈ F';
+  if (!simProved){
+    setSlot('slot2','s2txt','?', inF ? 'empty' : 'bad');
+    setSlot('outbox','outtxt','waiting…','empty');
+    $('proofBtn').disabled = !inF;
+    rd.innerHTML = 'h ' + simT + ' : ' + simT + ' ∈ F → x ∈ ' + simT + '   <span class="ok">-- a smaller machine, waiting for 1 input</span>' +
+      (inF ? '' : '<br><span class="bad">✗ ' + simT + ' ∉ F, so there is no evidence to insert. The machine never runs, and ⋂₀ F tells you nothing about x ∈ ' + simT + '.</span>');
+    if (!inF) $('s2txt').textContent = 'no proof!';
+  } else {
+    setSlot('slot2','s2txt','h' + simT,'full');
+    setSlot('outbox','outtxt','x ∈ ' + simT + ' ✓','ok');
+    rd.innerHTML = 'h ' + simT + ' h' + simT + ' : x ∈ ' + simT + '   <span class="ok">-- both inputs given: a finished proof</span>';
+  }
+}
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{simT=b.dataset.t; simProved=false; renderSim();});
+$('proofBtn').onclick = ()=>{simProved=true; spin(); renderSim();};
+$('simReset').onclick = ()=>{simT=null; simProved=false; renderSim();};
+renderSim();
+
+/* ---------- 5. stepper ---------- */
+const STEPS = [
+  {lines:[0], nodes:[0], txt:'<b>intro h</b>: the hypothesis <code>h : x ∈ ⋂₀ (F ∪ G)</code> is a machine that accepts any <code>t</code> together with evidence <code>t ∈ F ∪ G</code>.'},
+  {lines:[1], nodes:[0,1], txt:'<b>have xinF</b>: the goal <code>x ∈ ⋂₀ F</code> is itself a machine. You have to <i>build</i> it (the dashed purple box) out of the parts you have.'},
+  {lines:[2], nodes:[0,1,2], txt:'<b>intro t tinF</b>: building a machine means opening its slots. Someone hands you some <code>t</code> and <code>tinF : t ∈ F</code>.'},
+  {lines:[3], nodes:[0,1,2,3], txt:'<b>Or.inl tinF</b>: but <code>h</code> wants evidence for <code>F ∪ G</code>, not <code>F</code>. The adapter <code>F ⊆ F ∪ G</code> (just <code>Or.inl</code>) converts it.'},
+  {lines:[4], nodes:[0,1,2,3,4], txt:'<b>exact h t tinFG</b>: feed the big machine both inputs. Out comes <code>x ∈ t</code>, so your new machine is finished.'}
+];
+let st = 0;
+function renderStep(){
+  const S = STEPS[st];
+  document.querySelectorAll('.stepper pre span[data-s]').forEach(sp=>sp.classList.toggle('hl', S.lines.includes(+sp.dataset.s)));
+  document.querySelectorAll('.stepper .node').forEach(n=>n.classList.toggle('dim', !S.nodes.includes(+n.dataset.n)));
+  $('stepText').innerHTML = S.txt;
+  $('stCount').textContent = 'step ' + (st+1) + ' / ' + STEPS.length;
+  $('stPrev').disabled = st===0; $('stNext').disabled = st===STEPS.length-1;
+}
+$('stPrev').onclick = ()=>{st=Math.max(0,st-1); renderStep();};
+$('stNext').onclick = ()=>{st=Math.min(STEPS.length-1,st+1); renderStep();};
+renderStep();
+
+/* ---------- 7. drill ---------- */
+const DRILL = [
+  {s:'A ⊆ B', k:'machine', w:'∀ ⦃x⦄, x ∈ A → x ∈ B', b:'intro x hx', u:'h hx'},
+  {s:'x ∈ A ∩ B', k:'box', w:'x ∈ A ∧ x ∈ B', b:'⟨hA, hB⟩', u:'h.1 / h.2'},
+  {s:'x ∈ A ∪ B', k:'env', w:'x ∈ A ∨ x ∈ B', b:'Or.inl hA', u:'rcases h with hA | hB'},
+  {s:'x ∈ ⋂₀ F', k:'machine', w:'∀ t, t ∈ F → x ∈ t', b:'intro t ht', u:'h t ht'},
+  {s:'x ∈ ⋃₀ F', k:'box', w:'∃ t, t ∈ F ∧ x ∈ t (a witness, not a function!)', b:'⟨t, ht, hx⟩', u:'obtain ⟨t, ht, hx⟩ := h'},
+  {s:'F ⊆ F ∪ G', k:'machine', w:'∀ ⦃t⦄, t ∈ F → t ∈ F ∨ t ∈ G (the adapter)', b:'fun t ht => Or.inl ht', u:'sub ht'},
+  {s:'t ∈ F ∪ G', k:'env', w:'t ∈ F ∨ t ∈ G', b:'Or.inr htG', u:'rcases h with htF | htG'},
+  {s:'x ∈ Aᶜ', k:'machine', w:'x ∈ A → False (¬ is a function into False)', b:'intro hx', u:'h hx : False'},
+  {s:'x ∈ A \\ B', k:'box', w:'x ∈ A ∧ x ∉ B', b:'⟨hA, hnB⟩', u:'obtain ⟨hA, hnB⟩ := h'},
+  {s:'P → Q', k:'machine', w:'already a function', b:'intro hp', u:'h hp'},
+  {s:'P ↔ Q', k:'box', w:'a box of two machines: (P → Q) and (Q → P)', b:'constructor', u:'h.mp / h.mpr'},
+  {s:'∃ t ∈ F, x ∈ t', k:'box', w:'a witness t plus proofs', b:'⟨t, ht, hx⟩', u:'obtain ⟨t, ht, hx⟩ := h'},
+  {s:'∀ t ∈ F, x ∈ t', k:'machine', w:'∀ t, t ∈ F → x ∈ t', b:'intro t ht', u:'h t ht'},
+  {s:'x ∈ ⋂₀ {A, B}', k:'machine', w:'∀ t ∈ {A, B}, x ∈ t (it carries the same information as a box of 2)', b:'intro t ht; rcases ht with rfl | rfl', u:'h A (Set.mem_insert A {B})'},
+  {s:'⋂₀ G ⊆ ⋂₀ F', k:'machine', w:'∀ ⦃x⦄, x ∈ ⋂₀ G → x ∈ ⋂₀ F (a machine whose input is also a machine)', b:'intro x hx t ht', u:'h hx'},
+  {s:'x ∈ ⋃₀ {A, B}', k:'box', w:'∃ t ∈ {A, B}, x ∈ t (it carries the same information as an envelope)', b:'⟨A, Set.mem_insert A {B}, hA⟩', u:'obtain ⟨t, ht, hx⟩ := h'}
+];
+const NAME = {machine:'Machine', box:'Box', env:'Envelope'};
+let order = [], qi = 0, score = 0, total = 0, streak = 0, answered = false;
+function shuffle(){ order = DRILL.map((_,i)=>i); for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [order[i],order[j]]=[order[j],order[i]];} qi = 0; }
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function showQ(){
+  if (qi >= order.length) shuffle();
+  answered = false;
+  $('prompt').textContent = DRILL[order[qi]].s;
+  $('feedback').innerHTML = '';
+  $('nextQ').hidden = true;
+  document.querySelectorAll('.answers button').forEach(b=>b.disabled=false);
+}
+document.querySelectorAll('.answers button').forEach(b=>b.onclick=()=>{
+  if (answered) return; answered = true;
+  const q = DRILL[order[qi]], ok = b.dataset.a === q.k;
+  total++; if (ok){score++; streak++;} else streak = 0;
+  $('score').textContent = 'score ' + score + ' / ' + total + ' · streak ' + streak + (streak>=10 ? ' 🔥' : '');
+  $('feedback').innerHTML = (ok ? '<b style="color:var(--green)">✓ Correct, ' + NAME[q.k] + '.</b>' : '<b style="color:var(--red)">✗ It\'s a ' + NAME[q.k] + '.</b>') +
+    '<br>Unfolds to: <code>' + esc(q.w) + '</code><br>Build: <code>' + esc(q.b) + '</code> &nbsp;·&nbsp; Use: <code>' + esc(q.u) + '</code>';
+  document.querySelectorAll('.answers button').forEach(x=>x.disabled=true);
+  $('nextQ').hidden = false; $('nextQ').focus();
+});
+$('nextQ').onclick = ()=>{qi++; showQ();};
+shuffle(); showQ();
+</script>
+</body>
+</html>

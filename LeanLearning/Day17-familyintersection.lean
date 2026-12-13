@@ -98,3 +98,148 @@ example (A B : Set U) : A ∩ B = ⋂₀ {A, B} := by
 -- One-liner: Mathlib already has this fact as `Set.sInter_pair`.
 example (A B : Set U) : A ∩ B = ⋂₀ {A, B} :=
   (Set.sInter_pair A B).symm
+
+-- x is in every set of F ∪ G  ↔  x is in every set of F and in every set of G.
+example (F G : Set (Set U)) : ⋂₀ (F ∪ G) = (⋂₀ F) ∩ (⋂₀ G) := by
+  ext x
+  constructor
+  -- (→) x is in every set of F ∪ G, so it's in every set of F and every set of G.
+  · intro h
+    rewrite [Set.mem_sInter] at h   -- h : ∀ t ∈ F ∪ G, x ∈ t
+    -- Any t ∈ F is also in F ∪ G (left side of the ∨).
+    have xinF : x ∈ ⋂₀ F := by
+      intro t tinF
+      have tinFG : t ∈ F ∪ G := Or.inl tinF
+      exact h t tinFG
+    -- Any t ∈ G is also in F ∪ G (right side of the ∨).
+    have xinG : x ∈ ⋂₀ G := by
+      intro t tinG
+      have tinFG : t ∈ F ∪ G := Or.inr tinG
+      exact h t tinFG
+    exact ⟨xinF, xinG⟩
+  -- (←) Any t ∈ F ∪ G comes from F or from G; either way x ∈ t.
+  · intro ⟨xinF, xinG⟩
+    intro t tinFG
+    rcases tinFG with tinF | tinG
+    · exact xinF t tinF
+    · exact xinG t tinG
+
+-- Alternative: same proof, compressed with term-mode `have`s and `rintro`.
+example (F G : Set (Set U)) : ⋂₀ (F ∪ G) = (⋂₀ F) ∩ (⋂₀ G) := by
+  ext x
+  constructor
+  -- (→) Every t ∈ F is also in F ∪ G (Or.inl); same for G (Or.inr).
+  · intro hFG
+    have hF : x ∈ ⋂₀ F := fun t htF => hFG t (Or.inl htF)
+    have hG : x ∈ ⋂₀ G := fun t htG => hFG t (Or.inr htG)
+    exact ⟨hF, hG⟩
+  -- (←) Any t ∈ F ∪ G comes from F or from G; either way x ∈ t.
+  · rintro ⟨hF, hG⟩ t (htF | htG)
+    · exact hF t htF
+    · exact hG t htG
+
+example (A : Set U) (F : Set (Set U)) : A ⊆ ⋂₀ F ↔ ∀ s ∈ F, A ⊆ s  := by
+  constructor
+  -- (→) If A ⊆ ⋂₀ F, then each x ∈ A lies in every member of F, in particular in s.
+  · intro hA s hsF x hxA
+    have hxF : x ∈ ⋂₀ F := hA hxA
+    rewrite [Set.mem_sInter] at hxF   -- hxF : ∀ t ∈ F, x ∈ t
+    have hxs : x ∈ s := hxF s hsF
+    exact hxs
+  -- (←) If A ⊆ s for every s ∈ F, then each x ∈ A lies in every t ∈ F.
+  · intro hAs x hxA
+    rewrite [Set.mem_sInter]           -- goal : ∀ t ∈ F, x ∈ t
+    intro t htF
+    have hAt : A ⊆ t := hAs t htF
+    exact hAt hxA
+
+-- Alternative 1: term mode. Both directions are just lambdas;
+-- `x ∈ ⋂₀ F` unfolds definitionally to `∀ t ∈ F, x ∈ t`, so no rewrite is needed.
+example (A : Set U) (F : Set (Set U)) : A ⊆ ⋂₀ F ↔ ∀ s ∈ F, A ⊆ s :=
+  ⟨fun hA s hsF _x hxA => hA hxA s hsF,
+   fun hAs _x hxA t htF => hAs t htF hxA⟩
+
+-- Alternative 2: tactic mode without `rewrite`, relying on definitional unfolding.
+example (A : Set U) (F : Set (Set U)) : A ⊆ ⋂₀ F ↔ ∀ s ∈ F, A ⊆ s := by
+  constructor
+  · intro hA s hsF x hxA
+    exact hA hxA s hsF
+  · intro hAs x hxA t htF
+    exact hAs t htF hxA
+
+-- Alternative 3: Mathlib already has this lemma.
+example (A : Set U) (F : Set (Set U)) : A ⊆ ⋂₀ F ↔ ∀ s ∈ F, A ⊆ s :=
+  Set.subset_sInter_iff
+
+-- Alternative 4: let `simp` / `aesop` find it.
+example (A : Set U) (F : Set (Set U)) : A ⊆ ⋂₀ F ↔ ∀ s ∈ F, A ⊆ s := by
+  simp
+
+example (A : Set U) (F : Set (Set U)) : A ⊆ ⋂₀ F ↔ ∀ s ∈ F, A ⊆ s := by
+  aesop
+
+example (A : Set U) (F G : Set (Set U)) (h1 : ∀ s ∈ F, A ∪ s ∈ G) : ⋂₀ G ⊆ A ∪ (⋂₀ F)  := by
+  intro x hxG
+  by_cases xinA : x ∈ A
+  · exact Or.inl xinA
+  · have hsF : x ∈ ⋂₀ F := by
+      intro t htF
+      have hAUT : A ∪ t ∈ G := h1 t htF
+      have hxAUT : x ∈ A ∪ t := hxG (A ∪ t) hAUT
+      -- x ∉ A means x ∈ Aᶜ, so x ∈ Aᶜ ∩ (A ∪ t).
+      have h : x ∈ Aᶜ ∩ (A ∪ t) := ⟨xinA, hxAUT⟩
+      -- Aᶜ ∩ (A ∪ t) = (Aᶜ ∩ A) ∪ (Aᶜ ∩ t) = ∅ ∪ (Aᶜ ∩ t) = Aᶜ ∩ t
+      rw [Set.inter_union_distrib_left, Set.compl_inter_self, Set.empty_union] at h
+      exact h.right
+    exact Or.inr hsF
+
+
+-- Alternative 1: split `x ∈ A ∪ t` with `rcases` directly; the `x ∈ A` case contradicts `x ∉ A`.
+example (A : Set U) (F G : Set (Set U)) (h1 : ∀ s ∈ F, A ∪ s ∈ G) : ⋂₀ G ⊆ A ∪ (⋂₀ F) := by
+  intro x hxG
+  by_cases xinA : x ∈ A
+  · exact Or.inl xinA
+  · right
+    intro t htF
+    rcases hxG (A ∪ t) (h1 t htF) with hxA | hxT
+    · exact absurd hxA xinA
+    · exact hxT
+
+-- Alternative 2: contradiction on the whole goal.
+-- If x ∉ A ∪ ⋂₀ F, then x ∉ A and some t ∈ F misses x; but x ∈ A ∪ t.
+example (A : Set U) (F G : Set (Set U)) (h1 : ∀ s ∈ F, A ∪ s ∈ G) : ⋂₀ G ⊆ A ∪ (⋂₀ F) := by
+  intro x hxG
+  by_contra h
+  rw [Set.mem_union, not_or, Set.mem_sInter] at h
+  push Not at h                               -- h : x ∉ A ∧ ∃ t ∈ F, x ∉ t
+  obtain ⟨xninA, t, htF, xnint⟩ := h
+  rcases hxG (A ∪ t) (h1 t htF) with hxA | hxT
+  · exact xninA hxA
+  · exact xnint hxT
+
+-- Alternative 3: turn `x ∈ A ∨ x ∈ ⋂₀ F` into `x ∉ A → x ∈ ⋂₀ F`, then case on `x ∈ A ∪ t`.
+example (A : Set U) (F G : Set (Set U)) (h1 : ∀ s ∈ F, A ∪ s ∈ G) : ⋂₀ G ⊆ A ∪ (⋂₀ F) := by
+  intro x hxG
+  rw [Set.mem_union, or_iff_not_imp_left]   -- goal : x ∉ A → x ∈ ⋂₀ F
+  intro xinA t htF                          -- goal : x ∈ t
+  have hxAUT : x ∈ A ∪ t := hxG (A ∪ t) (h1 t htF)
+  rw [Set.mem_union] at hxAUT               -- hxAUT : x ∈ A ∨ x ∈ t
+  cases hxAUT with
+  | inl hxA =>
+    -- x ∈ A and x ∉ A give False; from False anything follows.
+    have hFalse : False := xinA hxA
+    exact False.elim hFalse
+  | inr hxT =>
+    -- This case is exactly the goal.
+    exact hxT
+
+-- Alternative 4: term mode version of Alternative 3.
+example (A : Set U) (F G : Set (Set U)) (h1 : ∀ s ∈ F, A ∪ s ∈ G) : ⋂₀ G ⊆ A ∪ (⋂₀ F) :=
+  fun _x hxG => or_iff_not_imp_left.mpr fun xinA t htF =>
+    (hxG (A ∪ t) (h1 t htF)).elim (fun hxA => absurd hxA xinA) id
+
+-- Alternative 5: pure set algebra, no elements.
+-- ⋂₀ G ⊆ ⋂ s ∈ F, (A ∪ s)  (each A ∪ s is in G)  =  A ∪ ⋂₀ F  (∪ distributes over ⋂).
+example (A : Set U) (F G : Set (Set U)) (h1 : ∀ s ∈ F, A ∪ s ∈ G) : ⋂₀ G ⊆ A ∪ (⋂₀ F) :=
+  calc ⋂₀ G ⊆ ⋂ s ∈ F, A ∪ s := Set.subset_iInter₂ fun s hs => Set.sInter_subset_of_mem (h1 s hs)
+    _ = A ∪ ⋂₀ F := by rw [Set.sInter_eq_biInter, Set.union_iInter₂]
