@@ -42,6 +42,25 @@ To prove `x ∈ ⋃₀ F` you must point at a box and show two things:
 - `Exists.elim h (fun s hsx => _)` term-mode eliminator
 - `fun ⟨s, hs, hx⟩ => _`           pattern-matching lambda (term mode)
 
+### Duality: `∃` in a hypothesis behaves like `∀` in the goal
+The question to ask is *who picks the object*:
+
+                  in the goal                         in a hypothesis
+    ∀ x, P x      `intro x`: you RECEIVE any x        `h a`: you CHOOSE a
+    ∃ x, P x      `⟨a, ha⟩`: you CHOOSE a              `obtain ⟨x, hx⟩ := h`: you RECEIVE any x
+
+- `intro` and `obtain` work the same way: each gives you a new variable you know
+  nothing about, plus a fact about it. After `obtain ⟨s, hs, hx⟩ := h`, all you
+  know about `s` is `hs` and `hx`. You can't decide which set `s` is.
+- Building `⟨a, ha⟩` and applying `h a` work the same way: you supply a specific term.
+- `∃` in a hypothesis is NOT like `∀` in a hypothesis: you can apply
+  `h : ∀ s ∈ F, x ∈ s` to any `s` you like, but `h : ∃ s ∈ F, x ∈ s` gives you
+  one `s` you didn't choose.
+
+Why: a hypothesis is the left side of an implication, and
+    (∃ x, P x) → Q   ↔   ∀ x, (P x → Q)          (Mathlib: `exists_imp`)
+so `obtain ⟨x, hx⟩ := h` does exactly what `intro x hx` does on the right-hand form.
+
 ### Unfolding the definition, if you want to see the `∃` explicitly
 - `rewrite [Set.mem_sUnion]` (or `rw`), on the goal or `at h`
 - `simp only [Set.mem_sUnion]`
