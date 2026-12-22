@@ -58,3 +58,21 @@ example (F G : Set (Set U)) (h1 : ∀ s ∈ F, ∃ t ∈ G, s ⊆ t) (h2 : ∃ s
   have hseq : s = t := Set.Subset.antisymm hst hts
   rewrite [hseq] at hsF                   -- hsF : t ∈ F
   exact ⟨t, hsF, htG⟩                     -- t ∈ F ∩ G
+
+
+example (F G H : Set (Set U)) (h1 : ∀ s ∈ F, ∃ u ∈ G, s ∩ u ∈ H) : (⋃₀ F) ∩ (⋂₀ G) ⊆ ⋃₀ H := by
+  intro x ⟨hxf, hxg⟩
+  obtain ⟨s, hsf, hxs⟩ := hxf
+  obtain ⟨u, ⟨huG, hsuH⟩⟩ := h1 s hsf
+  have hxu := hxg u huG
+  exact ⟨s∩u, hsuH, ⟨hxs, hxu⟩⟩
+
+-- Same proof, but with explicit Exists.intro / And.intro instead of ⟨...⟩
+example (F G H : Set (Set U)) (h1 : ∀ s ∈ F, ∃ u ∈ G, s ∩ u ∈ H) : (⋃₀ F) ∩ (⋂₀ G) ⊆ ⋃₀ H := by
+  intro x ⟨hxf, hxg⟩
+  obtain ⟨s, hsf, hxs⟩ := hxf
+  obtain ⟨u, ⟨huG, hsuH⟩⟩ := h1 s hsf
+  have hxu := hxg u huG
+  show ∃ t ∈ H, x ∈ t                      -- unfold x ∈ ⋃₀ H
+  apply Exists.intro (s ∩ u)               -- pick t := s ∩ u
+  exact And.intro hsuH (And.intro hxs hxu) -- s ∩ u ∈ H ∧ (x ∈ s ∧ x ∈ u)
